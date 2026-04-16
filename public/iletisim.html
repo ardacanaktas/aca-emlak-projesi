@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İletişim | A.C.A EMLAK</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function () {
+            // Senin EmailJS Public Key'in (Burası doğru, dokunmuyoruz)
+            emailjs.init("Cqwlq8sD2j-M-y-oW"); 
+        })();
+    </script>
+
+    <style>
+        .iletisim-kapsayici {
+            max-width: 800px !important; 
+            margin: 120px auto 10px auto !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important;
+        }
+
+        .iletisim-bilgi-alani { padding: 35px 30px !important; }
+        .iletisim-bilgi-alani h2 { font-size: 24px !important; margin-bottom: 5px !important; }
+        .iletisim-bilgi-alani p { font-size: 13px !important; margin-bottom: 20px !important; }
+        .bilgi-satiri { margin-bottom: 15px !important; }
+        .bilgi-ikon { width: 40px !important; height: 40px !important; font-size: 20px !important; }
+        .iletisim-form-alani { padding: 35px 30px !important; }
+        .iletisim-form-alani h2 { font-size: 20px !important; margin-bottom: 15px !important; padding-bottom: 8px !important; }
+        .iletisim-form-alani .form-grup { margin-bottom: 15px !important; }
+        .iletisim-form-alani label { font-size: 13px !important; margin-bottom: 5px !important; }
+        .iletisim-form-alani input,
+        .iletisim-form-alani textarea { padding: 10px 12px !important; font-size: 13px !important; }
+        .btn-iletisim-gonder { padding: 12px !important; font-size: 14px !important; margin-top: 5px !important; }
+    </style>
+</head>
+
+<body style="background: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed; background-size: cover;">
+
+    <nav style="position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: rgba(0, 0, 0, 0.65); box-sizing: border-box; z-index: 10000; backdrop-filter: blur(3px);">
+
+        <div class="logo">
+            <a href="index.html" style="color: #ffffff; text-decoration: none; font-size: 24px; font-weight: bold; letter-spacing: 1px;">A.C.A EMLAK</a>
+        </div>
+        <ul class="nav-links" style="list-style: none; display: flex; gap: 25px; margin: 0; padding: 0; align-items: center;">
+            <li><a href="index.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Ana Sayfa</a></li>
+            <li><a href="ilan_olustur.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İlan Oluştur</a></li>
+            <li><a href="hakkimizda.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Hakkımızda</a></li>
+            <li><a href="iletisim.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İletişim</a></li>
+            <li id="navHesapKismi" style="margin-left: 10px;"></li>
+        </ul>
+    </nav>
+
+    <div class="iletisim-kapsayici">
+
+        <div class="iletisim-bilgi-alani">
+            <h2>Bize Ulaşın</h2>
+            <p style="color: #ccc;">Dükkan, ofis ve plaza kiralama/satın alma süreçlerinizle ilgili her türlü sorunuz için buradayız.</p>
+
+            <div class="bilgi-satiri">
+                <div class="bilgi-ikon">&#128222;</div>
+                <div>
+                    <strong>Telefon</strong><br>
+                    <span>+90 502 008 14 03</span>
+                </div>
+            </div>
+
+            <div class="bilgi-satiri">
+                <div class="bilgi-ikon">&#9993;</div>
+                <div>
+                    <strong>E-posta</strong><br>
+                    <span>info@acaemlak.com.tr</span>
+                </div>
+            </div>
+
+            <div class="bilgi-satiri">
+                <div class="bilgi-ikon">&#128205;</div>
+                <div>
+                    <strong>Merkez Ofis</strong><br>
+                    <span>İncirli Mahallesi Dilaçan Sokak 1/1 Keçiören/ANKARA</span>
+                </div>
+            </div>
+
+            <div class="bilgi-satiri" style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                <div class="bilgi-ikon">&#128337;</div>
+                <div>
+                    <strong>Çalışma Saatleri</strong><br>
+                    <span>Pzt - Cum: 09:00 - 18:00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="iletisim-form-alani">
+            <h2 style="color: #ffffff; border-bottom: 2px solid rgba(255,255,255,0.2);">Mesaj Gönderin</h2>
+
+            <form id="iletisimFormu">
+                <div class="form-grup">
+                    <label style="color: #ffffff">Adınız Soyadınız</label>
+                    <input type="text" id="iletisimAd" placeholder="Örn: Ahmet Yılmaz" required>
+                </div>
+
+                <div class="form-grup">
+                    <label style="color: #ffffff">E-posta Adresiniz</label>
+                    <input type="email" id="iletisimEmail" placeholder="Örn: ahmet@mail.com" required>
+                </div>
+
+                <div class="form-grup">
+                    <label style="color: #ffffff">Konu</label>
+                    <input type="text" id="iletisimKonu" placeholder="Örn: Kiralık Dükkan Hakkında" required>
+                </div>
+
+                <div class="form-grup">
+                    <label style="color: #ffffff">Mesajınız</label>
+                    <textarea id="iletisimMesaj" rows="4" placeholder="Size nasıl yardımcı olabiliriz?" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-iletisim-gonder">Mesajı Gönder</button>
+                <div id="iletisimMesajKutusu" class="mesaj" style="margin-top: 15px; font-weight: bold; text-align: center;"></div>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const navHesapKismi = document.getElementById('navHesapKismi');
+            const oturumUser = JSON.parse(localStorage.getItem('kullanici'));
+
+            if (oturumUser) {
+                let kullaniciAdi = oturumUser.ad || oturumUser.isim || oturumUser.kullanici_adi || oturumUser.kullaniciAdi || oturumUser.ad_soyad;
+                if (!kullaniciAdi && oturumUser.email) {
+                    kullaniciAdi = oturumUser.email.split('@')[0];
+                }
+                kullaniciAdi = kullaniciAdi || '';
+                navHesapKismi.innerHTML = `<a href="profil.html" style="color: #e74c3c; font-weight: bold; text-decoration: none; font-size: 15px; transition: 0.3s; display: flex; align-items: center; gap: 5px;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">&#128100; ${kullaniciAdi}</a>`;
+            } else {
+                navHesapKismi.innerHTML = `<a href="giris.html" style="color: #ffffff; border: 1px solid #ffffff; padding: 6px 15px; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.backgroundColor='#ffffff'; this.style.color='#000000'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ffffff'">Giriş Yap</a>`;
+            }
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('iletisimFormu');
+            
+            if(form) {
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault(); 
+
+                    const btn = document.querySelector('.btn-iletisim-gonder');
+                    const mesajKutusu = document.getElementById('iletisimMesajKutusu');
+
+                    btn.textContent = 'Gönderiliyor...';
+                    btn.disabled = true;
+                    mesajKutusu.textContent = '';
+
+                    const params = {
+                        from_name: document.getElementById('iletisimAd').value,
+                        from_email: document.getElementById('iletisimEmail').value,
+                        subject: document.getElementById('iletisimKonu').value,
+                        message: document.getElementById('iletisimMesaj').value
+                    };
+
+                    // DİKKAT: BURAYA KENDİ EMAILJS ID'LERİNİ YAZMALISIN!
+                    const serviceID = 'service_9kwy3hr'; 
+                    const templateID = 'template_q8bnd9f'; 
+
+                    emailjs.send(serviceID, templateID, params)
+                        .then(function (response) {
+                            mesajKutusu.style.color = '#2ecc71';
+                            mesajKutusu.textContent = 'Mesajınız başarıyla gönderildi! En kısa sürede dönüş yapacağız.';
+                            form.reset(); 
+                        }, function (error) {
+                            mesajKutusu.style.color = '#e74c3c';
+                            mesajKutusu.textContent = 'Gönderim başarısız oldu. Lütfen daha sonra tekrar deneyin.';
+                            console.error("EmailJS Hatası:", error);
+                        })
+                        .finally(function () {
+                            btn.textContent = 'Mesajı Gönder';
+                            btn.disabled = false;
+                        });
+                });
+            }
+        });
+    </script>
+
+    <script src="app.js"></script>
+</body>
+</html>

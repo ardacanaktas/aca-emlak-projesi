@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap / Üye Ol | A.C.A EMLAK</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="giris-body">
+
+    <nav
+        style="position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: rgba(0, 0, 0, 0.65); box-sizing: border-box; z-index: 10000; backdrop-filter: blur(3px);">
+
+        <div class="logo">
+            <a href="index.html"
+                style="color: #ffffff; text-decoration: none; font-size: 24px; font-weight: bold; letter-spacing: 1px;">A.C.A
+                EMLAK</a>
+        </div>
+        <ul class="nav-links"
+            style="list-style: none; display: flex; gap: 25px; margin: 0; padding: 0; align-items: center;">
+            <li><a href="index.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Ana Sayfa</a></li>
+            <li><a href="ilan_olustur.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İlan Oluştur</a></li>
+            <li><a href="hakkimizda.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Hakkımızda</a></li>
+            <li><a href="iletisim.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İletişim</a></li>
+            <li id="navHesapKismi" style="margin-left: 10px;"></li>
+        </ul>
+    </nav>
+
+
+    <div class="auth-wrapper">
+        <div class="kayan-container" id="kayanContainer">
+
+            <div class="form-container register-container">
+                <form id="kayitFormu">
+                    <h1>Buradan Kaydolun</h1>
+                    <span style="margin-top: 10px; margin-bottom: 15px;">veya e-posta ile yeni hesap açın</span>
+
+                    <div id="kayitAdim1" style="width: 100%; transition: 0.3s;">
+                        <input type="email" id="kayitEmail" placeholder="E-posta Adresi" required />
+                        <input type="password" id="kayitSifre" placeholder="Şifre Belirleyin" required />
+                        <input type="password" id="kayitSifreTekrar" placeholder="Şifreyi Tekrar Girin" required />
+                        <button type="button" id="btnDevamEt">Devam Et</button>
+                    </div>
+
+                    <div id="kayitAdim2" style="width: 100%; display: none; transition: 0.3s;">
+                        <input type="text" id="kayitAd" placeholder="Adınız Soyadınız" />
+
+                        <input type="date" id="kayitDogum" style="color: #555;" />
+
+                        <input type="tel" id="kayitTelefon" placeholder="Telefon No (Örn: 0555...)" />
+
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <button type="button" id="btnGeri" class="ghost"
+                                style="border-color: #e74c3c; color: #e74c3c; flex: 1;">Geri</button>
+                            <button type="submit" style="flex: 2; margin-top: 0;">Kayıt Ol</button>
+                        </div>
+                    </div>
+
+                    <div id="kayitMesaj" class="mesaj" style="margin-top: 15px; font-weight: bold; font-size: 13px;">
+                    </div>
+                </form>
+            </div>
+
+            <div class="form-container login-container">
+                <form id="girisFormu">
+                    <h1>Giriş Yapın</h1>
+                    <span style="margin-top: 10px;">veya hesabınızı kullanın</span>
+                    <input type="email" id="girisEmail" placeholder="E-posta" required />
+                    <input type="password" id="girisSifre" placeholder="Şifre" required />
+                    <a href="#">Parolanızı mı unuttunuz?</a>
+                    <button type="submit">Giriş Yap</button>
+                    <div id="girisMesaj" class="mesaj"></div>
+                </form>
+            </div>
+
+            <div class="overlay-container">
+                <div class="overlay">
+
+                    <div class="overlay-panel overlay-left">
+                        <h1 style="color: #ffffff;">Selam!</h1>
+                        <p>Hesabınız varsa buradan giriş yapın ve emlak ilanlarınızı yönetmeye devam edin.</p>
+                        <button class="ghost" id="signIn">Giriş Yap</button>
+                    </div>
+
+                    <div class="overlay-panel overlay-right">
+                        <h1 style="color: #ffffff;">Yeni Bir Başlangıç!</h1>
+                        <p>Henüz bir hesabınız yoksa bize katılın ve ticari gayrimenkul dünyasına adım atın.</p>
+                        <button class="ghost" id="signUp">Kayıt Ol</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+
+    <script>
+        const signUpButton = document.getElementById('signUp');
+        const signInButton = document.getElementById('signIn');
+        const kayanContainer = document.getElementById('kayanContainer');
+
+        signUpButton.addEventListener('click', () => {
+            kayanContainer.classList.add('right-panel-active');
+        });
+
+        signInButton.addEventListener('click', () => {
+            kayanContainer.classList.remove('right-panel-active');
+        });
+
+        // Navbar Dinamik Hesap Kontrolü
+        document.addEventListener('DOMContentLoaded', () => {
+            const navHesapKismi = document.getElementById('navHesapKismi');
+            const oturumUser = JSON.parse(localStorage.getItem('kullanici'));
+
+            if (oturumUser) {
+                // İsim veritabanında hangi sütundaysa onu bul (ad, isim, kullanici_adi vs.)
+                let kullaniciAdi = oturumUser.ad || oturumUser.isim || oturumUser.kullanici_adi || oturumUser.kullaniciAdi || oturumUser.ad_soyad;
+
+                // Eğer ismini veritabanında bulamazsa, e-postasının baş kısmını alsın (Örn: arda@gmail.com -> arda)
+                if (!kullaniciAdi && oturumUser.email) {
+                    kullaniciAdi = oturumUser.email.split('@')[0];
+                }
+
+                // Eğer hiçbir şey yoksa (çok düşük ihtimal) boş bırakır ama "Üye" yazmaz.
+                kullaniciAdi = kullaniciAdi || '';
+
+                // Sadece ikon ve isim çıkacak şekilde ekrana bas
+                navHesapKismi.innerHTML = `<a href="profil.html" style="color: #e74c3c; font-weight: bold; text-decoration: none; font-size: 15px; transition: 0.3s; display: flex; align-items: center; gap: 5px;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">&#128100; ${kullaniciAdi}</a>`;
+            } else {
+                // Giriş yapılmamışsa ince çerçeveli şık bir "Giriş Yap" butonu
+                navHesapKismi.innerHTML = `<a href="giris.html" style="color: #ffffff; border: 1px solid #ffffff; padding: 6px 15px; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.backgroundColor='#ffffff'; this.style.color='#000000'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ffffff'">Giriş Yap</a>`;
+            }
+        });
+    </script>
+
+</body>
+
+</html>

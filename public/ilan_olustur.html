@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A.C.A EMLAK | Yeni İlan Oluştur</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script>
+        const aktifKullanici = localStorage.getItem('kullanici');
+        if (!aktifKullanici) {
+            document.write('<style>.kapsamli-form { display: none !important; }</style>');
+            window.addEventListener('DOMContentLoaded', () => {
+                document.getElementById('ozelGirisPopup').style.display = 'flex';
+            });
+        }
+    </script>
+
+    <style>
+        .kapsamli-form {
+            max-width: 800px;
+            margin: 100px auto 50px auto;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .kapsamli-form h2 {
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .form-bolum-baslik {
+            font-size: 18px;
+            color: #e74c3c;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .form-satir {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-grup {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-grup label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+
+        .form-grup input[type="text"],
+        .form-grup input[type="number"],
+        .form-grup select,
+        .form-grup textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #fff;
+        }
+
+        .form-grup select:disabled {
+            background-color: #f1f1f1;
+            cursor: not-allowed;
+        }
+
+        .dosya-yukleme-alani {
+            border: 2px dashed #ccc;
+            padding: 30px;
+            text-align: center;
+            background: #f9f9f9;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .dosya-yukleme-alani:hover {
+            border-color: #1a73e8;
+            background: #f0f8ff;
+        }
+
+        .btn-kaydet {
+            width: 100%;
+            padding: 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn-kaydet:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+
+<body style="background-color: #f4f4f4;">
+
+<nav
+        style="position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: rgba(0, 0, 0, 0.65); box-sizing: border-box; z-index: 10000; backdrop-filter: blur(3px);">
+
+        <div class="logo">
+            <a href="index.html"
+                style="color: #ffffff; text-decoration: none; font-size: 24px; font-weight: bold; letter-spacing: 1px;">A.C.A
+                EMLAK</a>
+        </div>
+        <ul class="nav-links"
+            style="list-style: none; display: flex; gap: 25px; margin: 0; padding: 0; align-items: center;">
+            <li><a href="index.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Ana Sayfa</a></li>
+            <li><a href="ilan_olustur.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İlan Oluştur</a></li>
+            <li><a href="hakkimizda.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Hakkımızda</a></li>
+            <li><a href="iletisim.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İletişim</a></li>
+            <li id="navHesapKismi" style="margin-left: 10px;"></li>
+        </ul>
+    </nav>
+
+    <div id="ozelGirisPopup" class="ozel-popup-kapsayici" style="display: none;">
+        <div class="ozel-popup-kutu">
+            <div class="popup-ikon">&#128274;</div>
+            <h3>Giriş Gerekli</h3>
+            <p>Ticari ilan oluşturabilmek için lütfen önce üye olun veya hesabınıza giriş yapın.</p>
+            <button onclick="window.location.href='giris.html'">Giriş Sayfasına Git</button>
+        </div>
+    </div>
+
+    <div class="kapsamli-form">
+        <h2>Yeni İlan Ver</h2>
+        <form id="kapsamliIlanFormu">
+
+            <div class="form-bolum-baslik">Genel Bilgiler</div>
+            <div class="form-satir">
+                <div class="form-grup" style="flex: 2;">
+                    <label>İlan Başlığı</label>
+                    <input type="text" id="ilanBaslik" placeholder="Örn: Kiralık Prestijli Plaza Katı" required>
+                </div>
+                <div class="form-grup">
+                    <label>Fiyat (TL)</label>
+                    <input type="number" id="ilanFiyat" placeholder="20000" required>
+                </div>
+            </div>
+            <div class="form-grup">
+                <label>İlan Açıklaması</label>
+                <textarea id="ilanAciklama" rows="4" placeholder="İlanınızın detaylarını buraya yazın..."
+                    required></textarea>
+            </div>
+
+            <div class="form-bolum-baslik">Adres Bilgileri</div>
+            <div class="form-satir">
+                <div class="form-grup">
+                    <label>İl</label>
+                    <select id="ilanIl" required>
+                        <option value="">İl Seçin</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label>İlçe</label>
+                    <select id="ilanIlce" required disabled>
+                        <option value="">Önce İl Seçin</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label>Mahalle</label>
+                    <select id="ilanMahalle" required disabled>
+                        <option value="">Önce İlçe Seçin</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-bolum-baslik">İlan Detayları</div>
+
+            <div class="form-satir">
+                <div class="form-grup">
+                    <label>Emlak Tipi</label>
+                    <select id="ilanEmlakTipi" required>
+                        <option value="Kiralık İş Yeri">Kiralık İş Yeri / Dükkan</option>
+                        <option value="Satılık İş Yeri">Satılık İş Yeri / Dükkan</option>
+                        <option value="Kiralık Ofis">Kiralık Ofis</option>
+                        <option value="Satılık Ofis">Satılık Ofis</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label>m²</label>
+                    <input type="number" id="ilanM2" placeholder="Örn: 150" required>
+                </div>
+                <div class="form-grup">
+                    <label>Bina Yaşı</label>
+                    <select id="ilanBinaYasi" required>
+                        <option value="0 (Yeni)">0 (Yeni)</option>
+                        <option value="1-4 arası">1-4 arası</option>
+                        <option value="5-10 arası">5-10 arası</option>
+                        <option value="11-15 arası">11-15 arası</option>
+                        <option value="16-20 arası">16-20 arası</option>
+                        <option value="21 ve üzeri">21 ve üzeri</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-satir">
+                <div class="form-grup">
+                    <label>Oda Sayısı</label>
+                    <select id="ilanOdaSayisi" required>
+                        <option value="">Seçiniz</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label>Isıtma</label>
+                    <select id="ilanIsitma" required>
+                        <option value="">Seçiniz</option>
+                        <option value="Doğalgaz">Doğalgaz</option>
+                        <option value="Merkezi">Merkezi</option>
+                        <option value="Soba">Soba</option>
+                        <option value="Yok">Yok</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label>Kat Sayısı</label>
+                    <select id="ilanKat" required>
+                        <option value="">Seçiniz</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-satir">
+                <div class="form-grup">
+                    <label>Tapu Durumu</label>
+                    <select id="ilanTapu" required>
+                        <option value="">Seçiniz</option>
+                        <option value="Kat Mülkiyetli">Kat Mülkiyetli</option>
+                        <option value="Kat İrtifaklı">Kat İrtifaklı</option>
+                        <option value="Müstakil">Müstakil</option>
+                        <option value="Hisseli">Hisseli</option>
+                    </select>
+                </div>
+                <div class="form-grup"><label>Aidat (TL)</label><input type="number" id="ilanAidat"
+                        placeholder="Örn: 500"></div>
+                <div class="form-grup"><label>Depozito (TL)</label><input type="number" id="ilanDepozito"
+                        placeholder="Örn: 20000"></div>
+            </div>
+
+            <div class="form-satir">
+                <div class="form-grup" style="flex: 0.33;">
+                    <label>Kimden</label>
+                    <select id="ilanKimden" required>
+                        <option value="Sahibinden">Sahibinden</option>
+                        <option value="Emlak Ofisinden">Emlak Ofisinden</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-bolum-baslik">Fotoğraflar</div>
+            <div class="dosya-yukleme-alani" onclick="document.getElementById('ilanResimSecici').click()">
+                <div style="font-size: 40px; color: #ccc;">&#128247;</div>
+                <p id="resimSecimMetni" style="color: #666; margin-top: 10px; font-weight: bold;">Fotoğrafları Seçmek
+                    İçin Tıklayın</p>
+                <input type="file" id="ilanResimSecici" multiple accept="image/*" style="display: none;"
+                    onchange="document.getElementById('resimSecimMetni').textContent = this.files.length + ' fotoğraf seçildi. Değiştirmek için tekrar tıklayın.'">
+            </div>
+
+            <button type="submit" class="btn-kaydet">İlanı Yayına Gönder</button>
+            <div id="formMesaj" class="mesaj" style="margin-top: 15px; text-align: center; font-weight: bold;"></div>
+        </form>
+    </div>
+
+    <body>
+
+
+
+        <script>
+            // İL-İLÇE-MAHALLE FİLTRELEME
+            const konumVerisi = {
+                "Ankara": {
+                    "Çankaya": ["Kızılay Mah.", "Bahçelievler Mah.", "Balgat Mah.", "Çukurambar Mah.", "Ayrancı Mah.", "Dikmen Mah.", "Esat Mah.", "Kavaklıdere Mah."],
+                    "Yenimahalle": ["Gazi Mah.", "Batıkent Mah.", "Demetevler Mah.", "Beştepe Mah.", "Çayyolu Mah.", "Ümitköy Mah.", "Macun Mah.", "Ostim Mah."],
+                    "Keçiören": ["Etlik Mah.", "Aktepe Mah.", "Bağlum Mah.", "İncirli Mah.", "Esertepe Mah.", "Ufuktepe Mah.", "Şefkat Mah."],
+                    "Mamak": ["Abidinpaşa Mah.", "Akdere Mah.", "Boğaziçi Mah.", "Demirlibahçe Mah.", "Gülveren Mah.", "Kayaş Mah.", "Tuzluçayır Mah."],
+                    "Etimesgut": ["Elvankent Mah.", "Eryaman Mah.", "Bağlıca Mah.", "Zırhlı Birlikler Mah.", "İstasyon Mah.", "Kazım Karabekir Mah."],
+                    "Altındağ": ["Ulus Mah.", "Siteler Mah.", "Aydınlıkevler Mah.", "Karapürçek Mah.", "Önder Mah.", "Ziraat Mah."],
+                    "Sincan": ["Fatih Mah.", "Törekent Mah.", "Pınarbaşı Mah.", "Mareşal Çakmak Mah.", "Andiçen Mah.", "Atatürk Mah."],
+                    "Pursaklar": ["Merkez Mah.", "Saray Mah.", "Fatih Mah.", "Mimar Sinan Mah.", "Tevfik İleri Mah."]
+                },
+                "İstanbul": {
+                    "Kadıköy": ["Moda Mah.", "Fenerbahçe Mah.", "Bostancı Mah.", "Caddebostan Mah.", "Suadiye Mah.", "Göztepe Mah.", "Hasanpaşa Mah.", "Kozyatağı Mah."],
+                    "Beşiktaş": ["Bebek Mah.", "Etiler Mah.", "Levent Mah.", "Ortaköy Mah.", "Arnavutköy Mah.", "Dikilitaş Mah.", "Gayrettepe Mah."],
+                    "Şişli": ["Mecidiyeköy Mah.", "Nişantaşı Mah.", "Teşvikiye Mah.", "Fulya Mah.", "Bomonti Mah.", "Esentepe Mah.", "Pangaltı Mah."],
+                    "Üsküdar": ["Kuzguncuk Mah.", "Çengelköy Mah.", "Beylerbeyi Mah.", "Acıbadem Mah.", "Altunizade Mah.", "Burhaniye Mah.", "Kandilli Mah."],
+                    "Maltepe": ["Yalı Mah.", "İdealtepe Mah.", "Küçükyalı Mah.", "Zümrütevler Mah.", "Altayçeşme Mah.", "Başıbüyük Mah."]
+                },
+                "İzmir": {
+                    "Konak": ["Alsancak Mah.", "Göztepe Mah.", "Karataş Mah.", "Basmane Mah.", "Çankaya Mah.", "Eşrefpaşa Mah.", "Gültepe Mah."],
+                    "Bornova": ["Kazımdirik Mah.", "Erzene Mah.", "Evka 3 Mah.", "Mevlana Mah.", "Doğanlar Mah.", "Işıklar Mah.", "Naldöken Mah."],
+                    "Karşıyaka": ["Mavişehir Mah.", "Bostanlı Mah.", "Yalı Mah.", "Alaybey Mah.", "Nergiz Mah.", "Şemikler Mah.", "Dedebaşı Mah."],
+                    "Buca": ["Şirinyer Mah.", "Adatepe Mah.", "Evka 1 Mah.", "Buca Koop Mah.", "Çamlıkule Mah.", "Gediz Mah."]
+                },
+                "Adana": {
+                    "Seyhan": ["Reşatbey Mah.", "Cemalpaşa Mah.", "Ziyapaşa Mah.", "Kuruköprü Mah.", "Gürselpaşa Mah.", "Tellidere Mah.", "Sümer Mah.", "Yeşilyurt Mah."],
+                    "Çukurova": ["Güzelyalı Mah.", "Turgut Özal Mah.", "Mahfesığmaz Mah.", "Huzurevleri Mah.", "Beyazevler Mah.", "Yüzüncüyıl Mah.", "Toros Mah."],
+                    "Yüreğir": ["Yavuzlar Mah.", "PTT Evleri Mah.", "Sinanpaşa Mah.", "Akıncılar Mah.", "Sarıçam Mah.", "Kazım Karabekir Mah."]
+                }
+            };
+
+            const ilSelect = document.getElementById('ilanIl');
+            const ilceSelect = document.getElementById('ilanIlce');
+            const mahalleSelect = document.getElementById('ilanMahalle');
+
+            for (let il in konumVerisi) { ilSelect.add(new Option(il, il)); }
+
+            ilSelect.addEventListener('change', function () {
+                ilceSelect.innerHTML = '<option value="">İlçe Seçin</option>';
+                mahalleSelect.innerHTML = '<option value="">Önce İlçe Seçin</option>';
+                mahalleSelect.disabled = true;
+
+                if (this.value) {
+                    ilceSelect.disabled = false;
+                    for (let ilce in konumVerisi[this.value]) { ilceSelect.add(new Option(ilce, ilce)); }
+                } else {
+                    ilceSelect.disabled = true;
+                }
+            });
+
+            ilceSelect.addEventListener('change', function () {
+                mahalleSelect.innerHTML = '<option value="">Mahalle Seçin</option>';
+                if (this.value) {
+                    mahalleSelect.disabled = false;
+                    const seciliIl = ilSelect.value;
+                    konumVerisi[seciliIl][this.value].forEach(mahalle => {
+                        mahalleSelect.add(new Option(mahalle, mahalle));
+                    });
+                } else {
+                    mahalleSelect.disabled = true;
+                }
+            });
+
+            // ODA SAYISI
+            const odaSelect = document.getElementById('ilanOdaSayisi');
+            for (let i = 1; i <= 10; i++) {
+                for (let j = 0; j <= 1; j++) {
+                    let val = `${i}+${j}`;
+                    odaSelect.add(new Option(val, val));
+                }
+            }
+
+            // KAT SAYISI
+            const katSelect = document.getElementById('ilanKat');
+            for (let i = 1; i <= 30; i++) {
+                katSelect.add(new Option(i, i));
+            }
+
+            // ODA VE KAT SAYISI DÖNGÜLERİNDEN HEMEN SONRA BURAYI YAPIŞTIR:
+
+            document.getElementById('kapsamliIlanFormu').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const mesajKutusu = document.getElementById('formMesaj');
+                const gonderButonu = document.querySelector('.btn-kaydet');
+
+                mesajKutusu.style.color = '#3498db';
+                mesajKutusu.textContent = 'İlanınız hazırlanıyor, resimler işleniyor lütfen bekleyin...';
+                gonderButonu.disabled = true; // Butonu kilitle ki iki kere basmasın
+
+                const user = JSON.parse(localStorage.getItem('kullanici'));
+                if (!user) {
+                    mesajKutusu.textContent = 'Oturum süreniz dolmuş, lütfen tekrar giriş yapın.';
+                    return;
+                }
+
+                // 1. ADIM: RESİMLERİ OKUMA VE SIKIŞTIRARAK BASE64'E ÇEVİRME
+                const resimInput = document.getElementById('ilanResimSecici');
+                const dosyalar = resimInput.files;
+                let islenmisResimler = [];
+
+                if (dosyalar.length > 0) {
+                    const promises = Array.from(dosyalar).map(file => {
+                        return new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.onload = function (event) {
+                                // Resmi Canvas yardımıyla ufaltalım ki DB şişmesin
+                                const img = new Image();
+                                img.src = event.target.result;
+                                img.onload = function () {
+                                    const canvas = document.createElement('canvas');
+                                    const ctx = canvas.getContext('2d');
+
+                                    // Max genişlik 800px olsun
+                                    const MAX_WIDTH = 800;
+                                    let width = img.width;
+                                    let height = img.height;
+
+                                    if (width > MAX_WIDTH) {
+                                        height *= MAX_WIDTH / width;
+                                        width = MAX_WIDTH;
+                                    }
+
+                                    canvas.width = width;
+                                    canvas.height = height;
+                                    ctx.drawImage(img, 0, 0, width, height);
+
+                                    // Kaliteyi %70'e düşürerek base64 oluştur
+                                    resolve(canvas.toDataURL('image/jpeg', 0.7));
+                                }
+                            };
+                            reader.readAsDataURL(file);
+                        });
+                    });
+
+                    // Tüm resimlerin işlenmesini bekle
+                    islenmisResimler = await Promise.all(promises);
+                }
+
+                // Resimleri virgülle birleştir
+                // Resimleri özel bir ayırıcı ile birleştir
+                const resimlerMetni = islenmisResimler.join('|#|');
+
+                // 2. ADIM: TÜM VERİLERİ API'YE GÖNDERME
+                const ilanVerisi = {
+                    kullanici_id: user.id,
+                    baslik: document.getElementById('ilanBaslik').value,
+                    aciklama: document.getElementById('ilanAciklama').value,
+                    fiyat: Number(document.getElementById('ilanFiyat').value),
+                    il: document.getElementById('ilanIl').value,
+                    ilce: document.getElementById('ilanIlce').value,
+                    mahalle: document.getElementById('ilanMahalle').value,
+                    emlak_tipi: document.getElementById('ilanEmlakTipi').value,
+                    m2: Number(document.getElementById('ilanM2').value),
+                    oda_sayisi: document.getElementById('ilanOdaSayisi').value,
+                    bina_yasi: document.getElementById('ilanBinaYasi').value,
+                    isitma: document.getElementById('ilanIsitma').value,
+                    kat: document.getElementById('ilanKat').value,
+                    aidat: Number(document.getElementById('ilanAidat').value) || 0,
+                    depozito: Number(document.getElementById('ilanDepozito').value) || 0,
+                    tapu_durumu: document.getElementById('ilanTapu').value,
+                    kimden: document.getElementById('ilanKimden').value,
+                    resimler: resimlerMetni // İşte büyülü kısım burası!
+                };
+
+                try {
+                    const response = await fetch('http://localhost:3000/api/ilanlar', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(ilanVerisi)
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        mesajKutusu.style.color = '#2ecc71';
+                        mesajKutusu.textContent = 'Harika! İlanınız başarıyla onaya gönderildi.';
+                        document.getElementById('kapsamliIlanFormu').reset(); // Formu temizle
+                        document.getElementById('resimSecimMetni').textContent = 'Fotoğrafları Seçmek İçin Tıklayın';
+
+                        setTimeout(() => { window.location.href = 'profil.html'; }, 2000);
+                    } else {
+                        mesajKutusu.style.color = '#e74c3c';
+                        mesajKutusu.textContent = data.mesaj || 'İlan gönderilirken bir hata oluştu.';
+                        gonderButonu.disabled = false;
+                    }
+                } catch (error) {
+                    mesajKutusu.style.color = '#e74c3c';
+                    mesajKutusu.textContent = 'Sunucuya ulaşılamadı. Lütfen daha sonra tekrar deneyin.';
+                    gonderButonu.disabled = false;
+                }
+            });
+
+            // Navbar Dinamik Hesap Kontrolü
+            document.addEventListener('DOMContentLoaded', () => {
+                const navHesapKismi = document.getElementById('navHesapKismi');
+                const oturumUser = JSON.parse(localStorage.getItem('kullanici'));
+
+                if (oturumUser) {
+                    // İsim veritabanında hangi sütundaysa onu bul (ad, isim, kullanici_adi vs.)
+                    let kullaniciAdi = oturumUser.ad || oturumUser.isim || oturumUser.kullanici_adi || oturumUser.kullaniciAdi || oturumUser.ad_soyad;
+
+                    // Eğer ismini veritabanında bulamazsa, e-postasının baş kısmını alsın (Örn: arda@gmail.com -> arda)
+                    if (!kullaniciAdi && oturumUser.email) {
+                        kullaniciAdi = oturumUser.email.split('@')[0];
+                    }
+
+                    // Eğer hiçbir şey yoksa (çok düşük ihtimal) boş bırakır ama "Üye" yazmaz.
+                    kullaniciAdi = kullaniciAdi || '';
+
+                    // Sadece ikon ve isim çıkacak şekilde ekrana bas
+                    navHesapKismi.innerHTML = `<a href="profil.html" style="color: #e74c3c; font-weight: bold; text-decoration: none; font-size: 15px; transition: 0.3s; display: flex; align-items: center; gap: 5px;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">&#128100; ${kullaniciAdi}</a>`;
+                } else {
+                    // Giriş yapılmamışsa ince çerçeveli şık bir "Giriş Yap" butonu
+                    navHesapKismi.innerHTML = `<a href="giris.html" style="color: #ffffff; border: 1px solid #ffffff; padding: 6px 15px; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.backgroundColor='#ffffff'; this.style.color='#000000'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ffffff'">Giriş Yap</a>`;
+                }
+            });
+        </script>
+
+        <script src="app.js"></script>
+    </body>
+
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z'/><path d='m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9'/><path d='M12 3v6'/></svg>">
+    <title>A.C.A EMLAK | Ticari İlanlar</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <nav
+        style="position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: rgba(0, 0, 0, 0.65); box-sizing: border-box; z-index: 10000; backdrop-filter: blur(3px);">
+
+        <div class="logo">
+            <a href="index.html"
+                style="color: #ffffff; text-decoration: none; font-size: 24px; font-weight: bold; letter-spacing: 1px;">A.C.A
+                EMLAK</a>
+        </div>
+        <ul class="nav-links"
+            style="list-style: none; display: flex; gap: 25px; margin: 0; padding: 0; align-items: center;">
+            <li><a href="index.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Ana Sayfa</a></li>
+            <li><a href="ilan_olustur.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İlan Oluştur</a></li>
+            <li><a href="hakkimizda.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Hakkımızda</a></li>
+            <li><a href="iletisim.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İletişim</a></li>
+            <li id="navHesapKismi" style="margin-left: 10px;"></li>
+        </ul>
+    </nav>
+
+    <div
+        style="display: flex; gap: 0; max-width: 1250px; margin: 120px auto 50px; padding: 0 30px; align-items: stretch;">
+
+        <aside style="width: 280px; flex-shrink: 0; background: rgba(0, 0, 0, 0.7); padding: 25px; border-radius: 8px 0 0 8px; backdrop-filter: blur(5px); color: white; border-right: 1px solid rgba(255,255,255,0.1); max-height: 80vh; overflow-y: auto;">
+            
+            <h3 style="margin-top: 0; font-size: 18px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 15px; margin-bottom: 20px;">Filtrele</h3>
+            
+            <form action="index.html" method="GET" id="filtreForm" style="display: flex; flex-direction: column; gap: 15px;">
+                
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-size: 13px; color: #ccc;">İlan Tipi</label>
+                    <label style="margin-right: 15px; font-size: 14px; cursor: pointer;"><input type="radio" name="tip" value="Kiralık"> Kiralık</label>
+                    <label style="font-size: 14px; cursor: pointer;"><input type="radio" name="tip" value="Satılık"> Satılık</label>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-size: 13px; color: #ccc;">Şehir & İlçe</label>
+                    <select name="il" id="filtreIl" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white; margin-bottom: 5px;">
+                        <option value="">Tüm Şehirler</option>
+                    </select>
+                    <select name="ilce" id="filtreIlce" disabled style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white;">
+                        <option value="">Önce Şehir Seçin</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-size: 13px; color: #ccc;">Fiyat Aralığı (TL)</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" name="minFiyat" placeholder="Min" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white;">
+                        <input type="number" name="maxFiyat" placeholder="Max" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white;">
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-size: 13px; color: #ccc;">Metrekare (m²)</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" name="minM2" placeholder="Min" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white;">
+                        <input type="number" name="maxM2" placeholder="Max" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white;">
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-size: 13px; color: #ccc;">Oda Sayısı</label>
+                    <select name="oda_sayisi" id="filtreOdaSayisi" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white;">
+                        <option value="">Tümü</option>
+                        </select>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-size: 13px; color: #ccc;">Bulunduğu Kat</label>
+                    <select name="kat" id="filtreKat" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white;">
+                        <option value="">Tümü</option>
+                        </select>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-size: 13px; color: #ccc;">Isıtma Türü</label>
+                    <select name="isitma" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white;">
+                        <option value="">Tümü</option>
+                        <option value="Doğalgaz">Doğalgaz</option>
+                        <option value="Merkezi">Merkezi</option>
+                        <option value="Soba">Soba</option>
+                        <option value="Yok">Yok</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-size: 13px; color: #ccc;">Kimden</label>
+                    <select name="kimden" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white;">
+                        <option value="">Tümü</option>
+                        <option value="Sahibinden">Sahibinden</option>
+                        <option value="Emlak Ofisinden">Emlak Ofisinden</option>
+                    </select>
+                </div>
+
+                <button type="submit" style="background: #e74c3c; color: white; border: none; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px;" onmouseover="this.style.backgroundColor='#c0392b'" onmouseout="this.style.backgroundColor='#e74c3c'">Sonuçları Göster</button>
+                <a href="index.html" style="text-align: center; color: #ccc; font-size: 12px; text-decoration: none; margin-top: -5px; transition: 0.3s;" onmouseover="this.style.color='#fff'">Filtreleri Temizle</a>
+            </form>
+        </aside>
+
+        <div
+            style="flex-grow: 1; background: rgba(0,0,0,0.4); backdrop-filter: blur(5px); border-radius: 0 8px 8px 0; padding: 25px; min-height: 500px;">
+            <div class="ilan-grid" id="ilanGridKutusu"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px;">
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        setTimeout(() => {
+            const user = JSON.parse(localStorage.getItem('kullanici'));
+
+            if (user) {
+                const navMenu = document.querySelector('.nav-links');
+
+                if (navMenu) {
+                    const sonLink = navMenu.lastElementChild;
+                    const isim = user.ad_soyad ? user.ad_soyad : "Hesabım";
+                    sonLink.innerHTML = `
+                        <a href="profil.html" style="color: #e74c3c; font-weight: bold; font-size: 15px;">
+                            &#128100; ${isim}
+                        </a>
+                    `;
+                }
+            }
+        }, 200);
+
+        // Navbar Dinamik Hesap Kontrolü
+        document.addEventListener('DOMContentLoaded', () => {
+            const navHesapKismi = document.getElementById('navHesapKismi');
+            const oturumUser = JSON.parse(localStorage.getItem('kullanici'));
+
+            if (oturumUser) {
+                let kullaniciAdi = oturumUser.ad || oturumUser.isim || oturumUser.kullanici_adi || oturumUser.kullaniciAdi || oturumUser.ad_soyad;
+                if (!kullaniciAdi && oturumUser.email) {
+                    kullaniciAdi = oturumUser.email.split('@')[0];
+                }
+                kullaniciAdi = kullaniciAdi || '';
+                navHesapKismi.innerHTML = `<a href="profil.html" style="color: #e74c3c; font-weight: bold; text-decoration: none; font-size: 15px; transition: 0.3s; display: flex; align-items: center; gap: 5px;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">&#128100; ${kullaniciAdi}</a>`;
+            } else {
+                navHesapKismi.innerHTML = `<a href="giris.html" style="color: #ffffff; border: 1px solid #ffffff; padding: 6px 15px; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.backgroundColor='#ffffff'; this.style.color='#000000'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ffffff'">Giriş Yap</a>`;
+            }
+        });
+
+        // FİLTRELEME VE İLANLARI ÇEKME KISMI (TEK BİR BLOK HALİNE GETİRİLDİ)
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // 1. Şehir ve İlçe Verileri
+            const konumVerisi = {
+                "Ankara": { "Çankaya": [], "Yenimahalle": [], "Keçiören": [], "Mamak": [], "Etimesgut": [], "Altındağ": [], "Sincan": [], "Pursaklar": [] },
+                "İstanbul": { "Kadıköy": [], "Beşiktaş": [], "Şişli": [], "Üsküdar": [], "Maltepe": [] },
+                "İzmir": { "Konak": [], "Bornova": [], "Karşıyaka": [], "Buca": [] },
+                "Adana": { "Seyhan": [], "Çukurova": [], "Yüreğir": [] }
+            };
+
+            const ilSelect = document.getElementById('filtreIl');
+            const ilceSelect = document.getElementById('filtreIlce');
+            const odaSelect = document.getElementById('filtreOdaSayisi');
+            const katSelect = document.getElementById('filtreKat');
+
+            // Şehirleri Menüye Ekle
+            for (let il in konumVerisi) { ilSelect.add(new Option(il, il)); }
+
+            // Şehir Değişince İlçeleri Getir
+            ilSelect.addEventListener('change', function () {
+                ilceSelect.innerHTML = '<option value="">Tüm İlçeler</option>';
+                if (this.value && konumVerisi[this.value]) {
+                    ilceSelect.disabled = false;
+                    for (let ilce in konumVerisi[this.value]) {
+                        ilceSelect.add(new Option(ilce, ilce));
+                    }
+                } else {
+                    ilceSelect.disabled = true;
+                }
+            });
+
+            // Oda Sayısını Doldur (1+0'dan 10+1'e)
+            for (let i = 1; i <= 10; i++) {
+                for (let j = 0; j <= 1; j++) {
+                    let val = `${i}+${j}`;
+                    odaSelect.add(new Option(val, val));
+                }
+            }
+
+            // Kat Sayısını Doldur (1'den 30'a)
+            for (let i = 1; i <= 30; i++) {
+                katSelect.add(new Option(i, i));
+            }
+
+            // 2. URL'deki filtreleri oku ve Formdaki kutuları işaretle
+            const params = new URLSearchParams(window.location.search);
+            const queryString = params.toString();
+
+            // Önce Şehri seçelim ki İlçe kutusu aktifleşsin
+            if (params.has('il')) {
+                ilSelect.value = params.get('il');
+                ilSelect.dispatchEvent(new Event('change')); // İlçeleri tetikle
+            }
+
+            document.querySelectorAll('#filtreForm input, #filtreForm select').forEach(el => {
+                if (el.name !== 'il' && params.has(el.name)) {
+                    if (el.type === 'radio' || el.type === 'checkbox') {
+                        if (params.get(el.name) === el.value) el.checked = true;
+                    } else {
+                        el.value = params.get(el.name);
+                    }
+                }
+            });
+
+            // 3. API'den Verileri Çek
+            const apiUrl = queryString ? `/api/ilanlar/hepsi?${queryString}` : "/api/ilanlar/hepsi";
+
+            fetch(apiUrl)
+                .then(res => res.json())
+                .then(ilanlar => {
+                    const grid = document.getElementById("ilanGridKutusu");
+                    grid.innerHTML = "";
+
+                    if (ilanlar.length === 0) {
+                        grid.innerHTML = `
+                            <div style="grid-column: 1 / -1; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); padding: 40px; text-align: center; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);">
+                                <h3 style="color: #fff; margin-bottom: 10px;">Sonuç Bulunamadı</h3>
+                                <p style="color: #ccc; font-size: 15px;">Şu an aradığınız filtreleme kriterlerine uygun ilan yayında görünmüyor.</p>
+                            </div>`;
+                        return;
+                    }
+
+                    ilanlar.forEach(ilan => {
+                        let ilkResim = 'default.jpg'; 
+                        
+                        // İlan Oluştur sayfasındaki |#| mantığına göre resmi okuma
+                        if (ilan.resimler) {
+                            if (ilan.resimler.includes('|#|')) {
+                                ilkResim = ilan.resimler.split('|#|')[0];
+                            } else {
+                                // Eski JSON formatında eklendiyse diye güvenlik önlemi
+                                try {
+                                    const resimDizisi = JSON.parse(ilan.resimler);
+                                    if (Array.isArray(resimDizisi) && resimDizisi.length > 0) ilkResim = resimDizisi[0];
+                                } catch (e) { 
+                                    ilkResim = ilan.resimler;
+                                }
+                            }
+                        }
+
+                        // Resmin taşmasını engelleyen <img> etiketi (object-fit: cover) kullanıldı
+                        const kartHtml = `
+                        <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.3); transition: transform 0.2s; cursor:pointer; display: flex; flex-direction: column;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'" onclick="window.location.href='ilan_detay.html?id=${ilan.id}'">
+                            
+                            <img src="${ilkResim}" alt="${ilan.baslik}" style="width: 100%; height: 180px; object-fit: cover; border-bottom: 3px solid #e74c3c;">
+                            
+                            <div style="padding: 15px; flex-grow: 1;">
+                                <h4 style="margin: 0 0 10px 0; color: #222; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ilan.baslik}</h4>
+                                <div style="color: #e74c3c; font-weight: bold; font-size: 18px; margin-bottom: 8px;">${ilan.fiyat} TL</div>
+                                <div style="color: #555; font-size: 13px; font-weight: 500;">📍 ${ilan.il || ''} - ${ilan.ilce || ''}</div>
+                                <div style="display:flex; justify-content: space-between; color: #777; font-size: 12px; margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px;">
+                                    <span>🛏️ ${ilan.oda_sayisi || '-'}</span>
+                                    <span>📐 ${ilan.m2 || '0'} m²</span>
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                        grid.innerHTML += kartHtml;
+                    });
+                })
+                .catch(err => console.error("İlanları çekerken hata:", err));
+        });
+
+    </script>
+
+    <script src="app.js"></script>
+</body>
+</html>

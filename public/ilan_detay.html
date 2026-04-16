@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İlan Detayı | A.C.A EMLAK</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* --- BÜYÜK FOTOĞRAF KUTUSU VE BUTONU --- */
+        .ilan-sol-galeri {
+            flex: 6.5;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .slider-kutu {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background-color: #f8f9fa; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .slider-kutu img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* YENİ: Küçük Ekrandaki Sağ/Sol Oklar */
+        .kucuk-ok {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            font-size: 24px;
+            padding: 15px 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            border-radius: 4px;
+            z-index: 10;
+        }
+        .kucuk-ok:hover { background-color: rgba(0,0,0,0.8); }
+        .kucuk-ok.sol-ok { left: 10px; }
+        .kucuk-ok.sag-ok { right: 10px; }
+
+        /* YENİ: Küçük Ekran Sayaç */
+        .kucuk-sayac {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            z-index: 10;
+            letter-spacing: 1px;
+        }
+
+        .galeri-alt-bar {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 12px 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        .btn-buyuk-foto {
+            background: none;
+            border: none;
+            color: #0056b3;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            padding: 0;
+        }
+
+        .btn-buyuk-foto:hover {
+            color: #003d82;
+            text-decoration: underline;
+        }
+
+        /* --- TAM EKRAN SLIDER (MODAL) --- */
+        .resim-modal {
+            display: none;
+            position: fixed;
+            z-index: 99999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .resim-modal-icerik {
+            max-width: 90%;
+            max-height: 80vh;
+            object-fit: contain;
+            border: 2px solid #333;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            user-select: none;
+        }
+
+        .modal-kapat {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: white;
+            font-size: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .modal-kapat:hover { color: #e74c3c; }
+
+        .modal-ok {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 20px 30px;
+            color: white;
+            font-weight: bold;
+            font-size: 40px;
+            transition: 0.3s;
+            user-select: none;
+            background: rgba(0,0,0,0.3);
+            border: none;
+            border-radius: 5px;
+        }
+
+        .modal-ok:hover { background: rgba(0,0,0,0.8); }
+        .ok-sol { left: 30px; }
+        .ok-sag { right: 30px; }
+
+        .modal-sayac {
+            color: white;
+            font-size: 16px;
+            margin-top: 20px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body style="background-color: #f4f6f9;">
+
+    <nav style="position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: rgba(0, 0, 0, 0.65); box-sizing: border-box; z-index: 10000; backdrop-filter: blur(3px);">
+        <div class="logo">
+            <a href="index.html" style="color: #ffffff; text-decoration: none; font-size: 24px; font-weight: bold; letter-spacing: 1px;">A.C.A EMLAK</a>
+        </div>
+        <ul class="nav-links" style="list-style: none; display: flex; gap: 25px; margin: 0; padding: 0; align-items: center;">
+            <li><a href="index.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Ana Sayfa</a></li>
+            <li><a href="ilan_olustur.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İlan Oluştur</a></li>
+            <li><a href="hakkimizda.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Hakkımızda</a></li>
+            <li><a href="iletisim.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İletişim</a></li>
+            <li id="navHesapKismi" style="margin-left: 10px;"></li>
+        </ul>
+    </nav>
+
+
+    <div class="detay-container">
+
+        <button class="geri-don-btn-dis" onclick="window.location.href='index.html'">&#8592; Ana Sayfaya Dön</button>
+
+        <h1 class="detay-baslik">Yükleniyor...</h1>
+        <div class="konum-link" style="color: #666; margin-bottom: 20px;">Yükleniyor...</div>
+
+        <div class="detay-icerik">
+
+            <div class="ilan-sol-galeri">
+                <div class="slider-kutu" onclick="modalAc()">
+                    <img id="sliderResim" src="default.jpg" alt="İlan Resmi">
+                    
+                    <button class="kucuk-ok sol-ok" onclick="resimDegistir(-1, event)">&#10094;</button>
+                    <button class="kucuk-ok sag-ok" onclick="resimDegistir(1, event)">&#10095;</button>
+                    
+                    <div id="kucukSayac" class="kucuk-sayac">1 / 1</div>
+                </div>
+                
+                <div class="galeri-alt-bar">
+                    <button class="btn-buyuk-foto" onclick="modalAc()">
+                        <span style="font-size: 18px;">&#128269;</span> Büyük Fotoğraf
+                    </button>
+                </div>
+            </div>
+
+            <div class="bilgi-alani">
+                <div class="fiyat-kutu">Yükleniyor...</div>
+
+                <table class="bilgi-tablosu">
+                    <tr><th>İlan No</th><td class="ilan-no">...</td></tr>
+                    <tr><th>İlan Tarihi</th><td>...</td></tr>
+                    <tr><th>Emlak Tipi</th><td>...</td></tr>
+                    <tr><th>Depozito (TL)</th><td>...</td></tr>
+                    <tr><th>m² (Brüt)</th><td>...</td></tr>
+                    <tr><th>Oda Sayısı</th><td>...</td></tr>
+                    <tr><th>Bina Yaşı</th><td>...</td></tr>
+                    <tr><th>Isıtma</th><td>...</td></tr>
+                    <tr><th>Bulunduğu Kat</th><td>...</td></tr>
+                    <tr><th>Aidat (TL)</th><td>...</td></tr>
+                    <tr><th>Tapu Durumu</th><td>...</td></tr>
+                    <tr><th>Kimden</th><td class="ilan-sahibi">...</td></tr>
+                </table>
+            </div>
+
+        </div>
+
+        <div class="ilan-aciklama-kutusu">
+            <h3>İlan Açıklaması</h3>
+            <p id="ilanDetayAciklama" style="white-space: pre-wrap;">Yükleniyor...</p>
+        </div>
+
+    </div>
+
+    <div id="resimSliderModal" class="resim-modal">
+        <span class="modal-kapat" onclick="modalKapat()">&times;</span>
+        
+        <button class="modal-ok ok-sol" onclick="resimDegistir(-1)">&#10094;</button>
+        <img class="resim-modal-icerik" id="tamEkranResim" src="">
+        <button class="modal-ok ok-sag" onclick="resimDegistir(1)">&#10095;</button>
+        
+        <div id="modalSayac" class="modal-sayac">1 / 1</div>
+    </div>
+
+    <script src="app.js"></script>
+
+    <script>
+        // --- İKİ SLIDER'I DA KONTROL EDEN JAVASCRIPT KODLARI ---
+        let guncelResimSira = 0; 
+
+        // Veriler app.js'den asenkron (sonradan) yüklendiği için, sayfada resimler var mı diye kontrol edip sayaçları başlatıyoruz
+        let initInterval = setInterval(() => {
+            if (window.resimler && window.resimler.length > 0) {
+                ekranlariSenkronizeEt();
+                clearInterval(initInterval);
+            }
+        }, 300);
+
+        // Hem küçük ekrandaki hem büyük ekrandaki resmi değiştiren ORTAK fonksiyon
+        function resimDegistir(yon, event) {
+            // Eğer butona tıklandıysa, olayın arka plana (resmin onclick'ine) sıçramasını engelle
+            if (event) {
+                event.stopPropagation();
+            }
+
+            if (!window.resimler || window.resimler.length <= 1) return;
+            
+            guncelResimSira += yon;
+            
+            // Sınır kontrolleri (Sona gelince başa dön)
+            if (guncelResimSira >= window.resimler.length) guncelResimSira = 0;
+            if (guncelResimSira < 0) guncelResimSira = window.resimler.length - 1;
+
+            ekranlariSenkronizeEt();
+        }
+
+        // İki ekranı (Hem sayfadaki kutuyu hem de tam ekranı) aynı anda günceller
+        function ekranlariSenkronizeEt() {
+            if (!window.resimler || window.resimler.length === 0) return;
+
+            const guncelResimSrc = window.resimler[guncelResimSira];
+            const sayacMetni = `${guncelResimSira + 1} / ${window.resimler.length}`;
+
+            // 1. Sayfadaki Küçük Ekranı Güncelle
+            document.getElementById('sliderResim').src = guncelResimSrc;
+            document.getElementById('kucukSayac').textContent = sayacMetni;
+
+            // 2. Tam Ekranı (Modal) Güncelle
+            document.getElementById('tamEkranResim').src = guncelResimSrc;
+            document.getElementById('modalSayac').textContent = sayacMetni;
+        }
+
+        // Tam Ekranı (Modal) Açar
+        function modalAc() {
+            if (!window.resimler || window.resimler.length === 0) return;
+            
+            const modal = document.getElementById('resimSliderModal');
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Arka planın tekerlekle kaymasını engeller
+            
+            ekranlariSenkronizeEt();
+        }
+
+        // Tam Ekranı Kapatır
+        function modalKapat() {
+            document.getElementById('resimSliderModal').style.display = 'none';
+            document.body.style.overflow = 'auto'; // Arka planı geri açar
+        }
+
+        // Klavye Kısayolları (Ok tuşları ve ESC) Sadece tam ekran açıkken çalışır
+        document.addEventListener('keydown', function(event) {
+            const modal = document.getElementById('resimSliderModal');
+            if (modal.style.display === 'flex') {
+                if (event.key === "Escape") modalKapat();
+                if (event.key === "ArrowRight") resimDegistir(1);
+                if (event.key === "ArrowLeft") resimDegistir(-1);
+            }
+        });
+
+        // Navbar Dinamik Hesap Kontrolü
+        document.addEventListener('DOMContentLoaded', () => {
+            const navHesapKismi = document.getElementById('navHesapKismi');
+            const oturumUser = JSON.parse(localStorage.getItem('kullanici'));
+
+            if (oturumUser) {
+                let kullaniciAdi = oturumUser.ad || oturumUser.isim || oturumUser.kullanici_adi || oturumUser.kullaniciAdi || oturumUser.ad_soyad;
+                if (!kullaniciAdi && oturumUser.email) kullaniciAdi = oturumUser.email.split('@')[0];
+                kullaniciAdi = kullaniciAdi || '';
+
+                navHesapKismi.innerHTML = `<a href="profil.html" style="color: #e74c3c; font-weight: bold; text-decoration: none; font-size: 15px; transition: 0.3s; display: flex; align-items: center; gap: 5px;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">&#128100; ${kullaniciAdi}</a>`;
+            } else {
+                navHesapKismi.innerHTML = `<a href="giris.html" style="color: #ffffff; border: 1px solid #ffffff; padding: 6px 15px; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.backgroundColor='#ffffff'; this.style.color='#000000'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ffffff'">Giriş Yap</a>`;
+            }
+        });
+    </script>
+</body>
+</html>

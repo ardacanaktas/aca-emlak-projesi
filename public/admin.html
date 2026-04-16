@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Portalı | A.C.A EMLAK</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="admin-body">
+
+    <div id="adminGirisBolumu" class="admin-giris-kapsayici" style="display: flex;">
+        <div class="admin-giris-kutu">
+            <h2>A.C.A YÖNETİM</h2>
+            <form id="adminLoginFormu">
+                <input type="email" id="adminEmail" placeholder="Yönetici E-posta" required>
+                <input type="password" id="adminSifre" placeholder="Şifre" required>
+                <button type="submit">Sisteme Giriş Yap</button>
+                <div id="adminGirisMesaj" class="admin-giris-mesaj"></div>
+            </form>
+            <a href="index.html"
+                style="color: #ffffff; text-decoration: none; font-size: 13px; display: block; margin-top: 20px;">Ana
+                Siteye Dön</a>
+        </div>
+    </div>
+
+    <div id="adminPanelBolumu" class="admin-container" style="display: none;">
+
+        <div class="admin-sidebar">
+            <div class="admin-logo">A.C.A YÖNETİM</div>
+            <ul class="admin-menu">
+                <li><a href="#" id="sekmeTumu" class="aktif"
+                        onclick="sekmeDegistir('tumu', 'Sistemdeki Tüm İlanlar')">&#128193; Tüm İlanlar</a></li>
+
+                <li><a href="#" id="sekmeBekleyen" onclick="sekmeDegistir('bekleyen', 'Onay Bekleyen İlanlar')">&#8987;
+                        Onay Bekleyenler</a></li>
+
+                <li><a href="#" id="sekmeOnayli" onclick="sekmeDegistir('onayli', 'Onaylanan İlanlar Geçmişi')">&#10004;
+                        Onaylanan İlanlar</a></li>
+                <li><a href="#" id="sekmeSilindi"
+                        onclick="sekmeDegistir('silindi', 'İlandan Kaldırılanlar Logu')">&#128465; İlandan
+                        Kaldırılanlar</a></li>
+                <li style="margin-top: 20px;"><a href="#" onclick="anaSiteyeDonTetikle(event)">&#128336; Ana Siteye
+                        Dön</a></li>
+            </ul>
+        </div>
+
+        <div class="admin-content">
+
+            <div class="admin-header" style="border-bottom: none;">
+                <div
+                    style="display: flex; align-items: center; gap: 15px; background: rgba(0, 0, 0, 0.65); padding: 12px 25px; border-radius: 12px; backdrop-filter: blur(5px); box-shadow: 0 4px 15px rgba(0,0,0,0.4);">
+                    <h2 id="tabloAnaBaslik" style="margin: 0; color: #ffffff; font-weight: bold; letter-spacing: 1px;">
+                        Sistemdeki Tüm İlanlar</h2>
+                    <button onclick="tabloyuYenile(this)" title="Tabloyu Yenile"
+                        style="background: transparent; border: none; font-size: 26px; color: #48dbfb; cursor: pointer; transition: transform 0.5s ease; padding: 0; display: flex; align-items: center;">&#10227;</button>
+                </div>
+                <button class="btn-admin-cikis" onclick="adminCikisYapTetikle()">Güvenli Çıkış</button>
+            </div>
+
+            <div class="admin-tablo-kutu">
+                <table class="admin-tablo">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>İlan Başlığı</th>
+                            <th>Fiyat</th>
+                            <th>Konum</th>
+                            <th>Durum</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTabloGövdesi">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminModalOverlay"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px); z-index: 9999; justify-content: center; align-items: center;">
+        <div
+            style="background: #ffffff; padding: 35px 40px; border-radius: 12px; text-align: center; max-width: 420px; width: 90%; box-shadow: 0 15px 35px rgba(0,0,0,0.5);">
+            <h3 id="adminModalBaslik" style="font-size: 24px; color: #1a252f; margin-bottom: 15px; font-weight: bold;">
+                Başlık</h3>
+            <p id="adminModalMesaj" style="font-size: 15px; color: #555; margin-bottom: 30px; line-height: 1.6;">Mesaj
+                buraya gelecek...</p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button onclick="adminModalKapat()"
+                    style="flex: 1; padding: 12px; background-color: #e2e8f0; color: #4a5568; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; transition: 0.3s;">İptal</button>
+                <button id="adminModalOnayBtn" onclick="adminModalOnayla()"
+                    style="flex: 1; padding: 12px; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.3s;">Evet</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const girisBolumu = document.getElementById('adminGirisBolumu');
+        const panelBolumu = document.getElementById('adminPanelBolumu');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const aktifAdmin = JSON.parse(localStorage.getItem('admin_kullanici'));
+            if (aktifAdmin && aktifAdmin.rol === 'admin') {
+                girisBolumu.style.display = 'none';
+                panelBolumu.style.display = 'flex';
+                adminIlanlariGetir();
+            } else {
+                girisBolumu.style.display = 'flex';
+                panelBolumu.style.display = 'none';
+            }
+        });
+
+        document.getElementById('adminLoginFormu').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('adminEmail').value;
+            const sifre = document.getElementById('adminSifre').value;
+            const mesajKutusu = document.getElementById('adminGirisMesaj');
+
+            mesajKutusu.style.color = '#3498db';
+            mesajKutusu.textContent = 'Kontrol ediliyor...';
+
+            try {
+                const response = await fetch('http://localhost:3000/api/admin/giris', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, sifre })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    mesajKutusu.style.color = '#2ecc71';
+                    mesajKutusu.textContent = 'Giriş başarılı. Panele yönlendiriliyorsunuz...';
+                    localStorage.setItem('admin_kullanici', JSON.stringify(data.kullanici));
+                    setTimeout(() => {
+                        girisBolumu.style.display = 'none';
+                        panelBolumu.style.display = 'flex';
+                        adminIlanlariGetir();
+                    }, 1000);
+                } else {
+                    mesajKutusu.style.color = '#e74c3c';
+                    mesajKutusu.textContent = data.mesaj;
+                }
+            } catch (error) {
+                mesajKutusu.style.color = '#e74c3c';
+                mesajKutusu.textContent = 'Sunucuya bağlanılamadı.';
+            }
+        });
+
+        function tabloyuYenile(btn) {
+            btn.style.transform = "rotate(360deg)";
+            document.getElementById('adminTabloGövdesi').innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px; color: #3498db; font-weight: bold;">Veriler güncelleniyor...</td></tr>';
+
+            setTimeout(() => {
+                adminIlanlariGetir();
+                btn.style.transform = "rotate(0deg)";
+            }, 600);
+        }
+
+        let aktifModalGorevi = null;
+
+        function adminModalGoster(baslik, mesaj, onayYazisi, onayRengi, gorevFonksiyonu) {
+            document.getElementById('adminModalBaslik').textContent = baslik;
+            document.getElementById('adminModalMesaj').textContent = mesaj;
+            const onayButonu = document.getElementById('adminModalOnayBtn');
+            onayButonu.textContent = onayYazisi;
+            onayButonu.style.backgroundColor = onayRengi;
+            aktifModalGorevi = gorevFonksiyonu;
+            document.getElementById('adminModalOverlay').style.display = 'flex';
+        }
+
+        function adminModalKapat() {
+            document.getElementById('adminModalOverlay').style.display = 'none';
+            aktifModalGorevi = null;
+        }
+
+        function adminModalOnayla() {
+            if (aktifModalGorevi) aktifModalGorevi();
+            adminModalKapat();
+        }
+
+        let aktifSekme = 'tumu';
+
+        function sekmeDegistir(sekmeAdi, baslikMetni) {
+            aktifSekme = sekmeAdi;
+            document.getElementById('tabloAnaBaslik').textContent = baslikMetni;
+
+            document.getElementById('sekmeTumu').classList.remove('aktif');
+            document.getElementById('sekmeBekleyen').classList.remove('aktif');
+            document.getElementById('sekmeOnayli').classList.remove('aktif');
+            document.getElementById('sekmeSilindi').classList.remove('aktif');
+
+            if (sekmeAdi === 'tumu') document.getElementById('sekmeTumu').classList.add('aktif');
+            if (sekmeAdi === 'bekleyen') document.getElementById('sekmeBekleyen').classList.add('aktif');
+            if (sekmeAdi === 'onayli') document.getElementById('sekmeOnayli').classList.add('aktif');
+            if (sekmeAdi === 'silindi') document.getElementById('sekmeSilindi').classList.add('aktif');
+
+            adminIlanlariGetir();
+        }
+
+        async function adminIlanlariGetir() {
+            const tabloGovdesi = document.getElementById('adminTabloGövdesi');
+            try {
+                const response = await fetch('http://localhost:3000/api/admin/ilanlar', { cache: 'no-store' });
+                const tumIlanlar = await response.json();
+                tabloGovdesi.innerHTML = '';
+
+                let gosterilecekIlanlar = [];
+                if (aktifSekme === 'tumu') {
+                    gosterilecekIlanlar = tumIlanlar.filter(i => i.durum !== 'silindi');
+                } else if (aktifSekme === 'bekleyen') {
+                    gosterilecekIlanlar = tumIlanlar.filter(i => i.durum === 'beklemede');
+                } else if (aktifSekme === 'onayli') {
+                    gosterilecekIlanlar = tumIlanlar.filter(i => i.durum === 'onaylandi' || i.durum === 'onayli');
+                } else if (aktifSekme === 'silindi') {
+                    gosterilecekIlanlar = tumIlanlar.filter(i => i.durum === 'silindi');
+                }
+
+                if (gosterilecekIlanlar.length === 0) {
+                    tabloGovdesi.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">Bu kategoride ilan bulunmuyor.</td></tr>';
+                    return;
+                }
+
+                gosterilecekIlanlar.forEach(ilan => {
+                    let durumRozeti = '';
+                    let islemButonlari = `<button style="background-color:#17a2b8; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:12px; margin-right:5px; font-weight:bold;" onclick="ilanInceleTetikle(${ilan.id})">&#128269; İncele</button>`;
+
+                    if (ilan.durum === 'beklemede') {
+                        durumRozeti = `<span class="rozet beklemede">Onay Bekliyor</span>`;
+                        islemButonlari += `<button class="btn-onayla" onclick="ilanOnaylaTetikle(${ilan.id})">&#10004; Onayla</button>`;
+                        islemButonlari += `<button class="btn-sil" style="background-color:#fd7e14; margin-right:5px;" onclick="ilanReddetTetikle(${ilan.id})">&#10006; Reddet</button>`;
+
+                        // İlandan Kaldır Butonu
+                        islemButonlari += `<button class="btn-sil" onclick="ilanSilTetikle(${ilan.id})">İlandan Kaldır</button>`;
+
+                    } else if (ilan.durum === 'onayli' || ilan.durum === 'onaylandi') {
+                        durumRozeti = `<span class="rozet onayli">Yayında</span><br><small style="color:#777; font-size:11px; display:block; margin-top:4px;">${ilan.islem_tarihi || ''}</small>`;
+
+                        islemButonlari += `<button style="background-color:#f39c12; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:12px; margin-right:5px; font-weight:bold;" onclick="ilanYayindanKaldirTetikle(${ilan.id})">&#9100; Beklemeye Al</button>`;
+
+                        // İlandan Kaldır Butonu
+                        islemButonlari += `<button class="btn-sil" onclick="ilanSilTetikle(${ilan.id})">İlandan Kaldır</button>`;
+
+                    } else if (ilan.durum === 'reddedildi') {
+                        durumRozeti = `<span class="rozet" style="background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">Reddedildi</span><br><small style="color:#777; font-size:11px; display:block; margin-top:4px;">${ilan.islem_tarihi || ''}</small>`;
+
+                        // İlandan Kaldır Butonu
+                        islemButonlari += `<button class="btn-sil" onclick="ilanSilTetikle(${ilan.id})">İlandan Kaldır</button>`;
+
+                    } else if (ilan.durum === 'silindi') {
+                        durumRozeti = `<span class="rozet" style="background-color: #343a40; color: #fff; border: 1px solid #23272b;">İlandan Kaldırıldı</span><br><small style="color:#777; font-size:11px; display:block; margin-top:4px;">İşlem: ${ilan.islem_tarihi || ''}</small>`;
+                    }
+
+                    tabloGovdesi.innerHTML += `<tr>
+                        <td>#${ilan.id}</td>
+                        <td style="font-weight:bold;">${ilan.baslik}</td>
+                        <td>${ilan.fiyat.toLocaleString('tr-TR')} TL</td>
+                        <td>${ilan.il} / ${ilan.ilce}</td>
+                        <td>${durumRozeti}</td>
+                        <td>${islemButonlari}</td>
+                    </tr>`;
+                });
+            } catch (error) { console.error('Hata:', error); }
+        }
+
+        let aktifResimIndex = 0;
+        let ilanResimleri = [];
+
+        async function ilanInceleTetikle(id) {
+            try {
+                const res = await fetch(`http://localhost:3000/api/admin/ilanlar/${id}`);
+                const ilan = await res.json();
+
+                document.getElementById('inceleId').textContent = ilan.id;
+
+                ilanResimleri = [];
+                if (ilan.resimler && ilan.resimler.trim() !== '' && ilan.resimler !== 'null') {
+                    ilanResimleri = ilan.resimler.split('|#|').map(url => url.trim()).filter(url => url !== '');
+                }
+
+                aktifResimIndex = 0;
+                resimGuncelle();
+
+                let icerik = `
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-size: 22px; color: #1a252f; font-weight: bold; line-height: 1.3;">${ilan.baslik}</div>
+                        <div style="color:#27ae60; font-size: 24px; font-weight:bold; margin-top: 5px;">${ilan.fiyat ? ilan.fiyat.toLocaleString('tr-TR') : '0'} <span style="font-size: 16px;">TL</span></div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #eee; margin-bottom: 15px;">
+                        <div style="border-bottom: 1px dashed #ccc; padding-bottom: 5px;"><strong>Konum:</strong> ${ilan.il || '-'} / ${ilan.ilce || '-'}</div>
+                        <div style="border-bottom: 1px dashed #ccc; padding-bottom: 5px;"><strong>Mahalle:</strong> ${ilan.mahalle || '-'}</div>
+                        <div style="border-bottom: 1px dashed #ccc; padding-bottom: 5px;"><strong>Emlak Tipi:</strong> ${ilan.emlak_tipi || '-'}</div>
+                        <div style="border-bottom: 1px dashed #ccc; padding-bottom: 5px;"><strong>Oda Sayısı:</strong> ${ilan.oda_sayisi || '-'}</div>
+                        <div style="border-bottom: 1px dashed #ccc; padding-bottom: 5px;"><strong>Brüt M²:</strong> ${ilan.m2 || '-'}</div>
+                        <div style="border-bottom: 1px dashed #ccc; padding-bottom: 5px;"><strong>Bina Yaşı:</strong> ${ilan.bina_yasi || '-'}</div>
+                        <div style="border-bottom: 1px dashed #ccc; padding-bottom: 5px;"><strong>Bulunduğu Kat:</strong> ${ilan.kat || '-'}</div>
+                        <div style="border-bottom: 1px dashed #ccc; padding-bottom: 5px;"><strong>Isıtma:</strong> ${ilan.isitma || '-'}</div>
+                        <div style="border-bottom: 1px dashed #ccc; padding-bottom: 5px;"><strong>Kimden:</strong> ${ilan.kimden || '-'}</div>
+                        <div style="border-bottom: 1px dashed #ccc; padding-bottom: 5px;"><strong>Aidat:</strong> ${ilan.aidat ? ilan.aidat + ' TL' : '-'}</div>
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <strong style="color:#333; border-bottom: 2px solid #1a73e8; padding-bottom: 3px; display: inline-block; margin-bottom: 8px; font-size: 14px;">İlan Açıklaması</strong>
+                        <div style="font-size: 13px; color: #555; max-height: 100px; overflow-y: auto; padding-right: 5px; line-height: 1.6;">${ilan.aciklama || 'Bu ilan için açıklama girilmemiş.'}</div>
+                    </div>
+
+                    <div style="font-size: 13px; border-top: 1px solid #eee; padding-top: 10px;">
+                        <strong>Kayıt Tarihi:</strong> <span style="color: #666;">${ilan.eklenme_tarihi || '-'}</span> <br>
+                        <strong style="display:inline-block; margin-top:5px;">Durum:</strong> <span style="text-transform: uppercase; font-weight:bold; background: #e9ecef; padding: 4px 8px; border-radius: 4px; font-size: 11px;">${ilan.durum || 'BEKLEMEDE'}</span>
+                    </div>
+                `;
+
+                if (ilan.durum === 'reddedildi') {
+                    icerik += `
+                        <div style="margin-top: 15px; background-color:#fdf0ed; padding:12px; border-left:4px solid #e74c3c; border-radius: 4px;">
+                            <strong style="color:#e74c3c; font-size: 13px;">Müşteriye İletilen Ret Sebebi:</strong><br>
+                            <span style="color:#555; font-size: 13px; display: inline-block; margin-top: 4px;">${ilan.red_sebebi || 'Sebep belirtilmemiş.'}</span>
+                        </div>`;
+                }
+
+                document.getElementById('inceleDetaylar').innerHTML = icerik;
+                document.getElementById('inceleModal').style.display = 'flex';
+            } catch (error) {
+                console.error(error);
+                alert("İlan detayları çekilirken bir hata oluştu!");
+            }
+        }
+
+        function resimGuncelle() {
+            const resimElementi = document.getElementById('inceleResim');
+            const solBtn = document.getElementById('sliderSolBtn');
+            const sagBtn = document.getElementById('sliderSagBtn');
+            const sayac = document.getElementById('resimSayaci');
+
+            const varsayilanResim = 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80';
+
+            if (ilanResimleri.length > 0) {
+                resimElementi.src = ilanResimleri[aktifResimIndex];
+                sayac.textContent = `${aktifResimIndex + 1} / ${ilanResimleri.length}`;
+
+                if (ilanResimleri.length > 1) {
+                    solBtn.style.display = 'flex';
+                    sagBtn.style.display = 'flex';
+                } else {
+                    solBtn.style.display = 'none';
+                    sagBtn.style.display = 'none';
+                }
+
+                resimElementi.onerror = function () {
+                    this.src = varsayilanResim;
+                    this.onerror = null;
+                };
+            } else {
+                resimElementi.src = varsayilanResim;
+                sayac.textContent = "Görsel Yüklenmemiş";
+                solBtn.style.display = 'none';
+                sagBtn.style.display = 'none';
+            }
+        }
+
+        function sonrakiResim() {
+            if (ilanResimleri.length > 1) {
+                aktifResimIndex = (aktifResimIndex + 1) % ilanResimleri.length;
+                resimGuncelle();
+            }
+        }
+
+        function oncekiResim() {
+            if (ilanResimleri.length > 1) {
+                aktifResimIndex = (aktifResimIndex - 1 + ilanResimleri.length) % ilanResimleri.length;
+                resimGuncelle();
+            }
+        }
+
+        function ilanReddetTetikle(id) {
+            document.getElementById('retSebebiInput').value = '';
+            document.getElementById('reddetModal').style.display = 'flex';
+
+            document.getElementById('retOnayBtn').onclick = async function () {
+                const sebep = document.getElementById('retSebebiInput').value;
+                if (sebep.trim() === '') {
+                    alert("İşleme devam etmek için müşteriye gösterilecek bir ret sebebi girmelisiniz.");
+                    return;
+                }
+
+                try {
+                    await fetch(`http://localhost:3000/api/admin/ilanlar/${id}/reddet`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ sebep: sebep })
+                    });
+
+                    document.getElementById('reddetModal').style.display = 'none';
+                    adminIlanlariGetir();
+                } catch (error) {
+                    alert("İlan reddedilirken bir hata oluştu.");
+                }
+            };
+        }
+
+        function ilanOnaylaTetikle(id) {
+            adminModalGoster("İlanı Onayla", "Bu ilanı onaylayıp sitede yayına almak istediğinize emin misiniz?", "Evet, Yayına Al", "#2ecc71", async () => {
+                await fetch(`http://localhost:3000/api/admin/ilanlar/${id}/onayla`, { method: 'PUT' });
+                adminIlanlariGetir();
+            });
+        }
+
+        function ilanYayindanKaldirTetikle(id) {
+            adminModalGoster("Yayından Kaldır", "Bu ilanı ana siteden kaldırıp tekrar 'Onay Bekleyenler' listesine almak istediğinize emin misiniz?", "Evet, Beklemeye Al", "#f39c12", async () => {
+                try {
+                    await fetch(`http://localhost:3000/api/admin/ilanlar/${id}/yayindan-kaldir`, { method: 'PUT' });
+                    adminIlanlariGetir();
+                } catch (error) {
+                    alert("İşlem sırasında bir hata oluştu.");
+                }
+            });
+        }
+
+        // UYARI METNİ GÜNCELLENDİ
+        function ilanSilTetikle(id) {
+            adminModalGoster("İlandan Kaldır", "Bu ilanı ana siteden tamamen kaldırmak istediğinize emin misiniz? Müşteri bunu kendi panelinde 'İlandan Kaldırıldı' olarak görecektir.", "Evet, İlandan Kaldır", "#e74c3c", async () => {
+                await fetch(`http://localhost:3000/api/admin/ilanlar/${id}`, { method: 'DELETE' });
+                adminIlanlariGetir();
+            });
+        }
+
+        function anaSiteyeDonTetikle(e) {
+            e.preventDefault();
+            adminModalGoster("Çıkış Yapılacak", "Güvenliğiniz için yönetici oturumunuz sonlandırılacaktır.", "Çıkış Yap ve Dön", "#e74c3c", () => {
+                localStorage.removeItem('admin_kullanici');
+                window.location.href = 'index.html';
+            });
+        }
+
+        function adminCikisYapTetikle() {
+            adminModalGoster("Güvenli Çıkış", "Yönetici oturumunu sonlandırmak istediğinize emin misiniz?", "Çıkış Yap", "#e74c3c", () => {
+                localStorage.removeItem('admin_kullanici');
+                window.location.reload();
+            });
+        }
+    </script>
+
+    <div id="inceleModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
+        <div
+            style="background: white; border-radius: 12px; width: 850px; max-width: 95%; overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+
+            <div
+                style="background: #1a252f; color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="margin: 0; font-size: 20px; font-weight: normal;">İlan Detayları <span
+                        style="color: #48dbfb; font-weight: bold;">#<span id="inceleId"></span></span></h2>
+                <button onclick="document.getElementById('inceleModal').style.display='none'"
+                    style="background: none; border: none; color: white; font-size: 28px; cursor: pointer; transition: 0.2s;">&times;</button>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; padding: 25px; overflow-y: auto;">
+
+                <div
+                    style="flex: 1.2; min-width: 300px; padding-right: 25px; display: flex; flex-direction: column; align-items: center;">
+                    <div
+                        style="position: relative; width: 100%; height: 300px; border-radius: 8px; overflow: hidden; border: 1px solid #ddd; box-shadow: 0 4px 10px rgba(0,0,0,0.1); background: #000;">
+                        <img id="inceleResim" src="" alt="İlan Görseli"
+                            style="width: 100%; height: 100%; object-fit: contain; transition: 0.3s;">
+
+                        <button id="sliderSolBtn" onclick="oncekiResim()"
+                            style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.6); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 20px; display: none; align-items: center; justify-content: center;">&#10094;</button>
+                        <button id="sliderSagBtn" onclick="sonrakiResim()"
+                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.6); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 20px; display: none; align-items: center; justify-content: center;">&#10095;</button>
+                    </div>
+                    <div id="resimSayaci"
+                        style="margin-top: 15px; font-size: 14px; color: #555; font-weight: bold; background: #eee; padding: 5px 15px; border-radius: 20px;">
+                        1 / 1</div>
+                </div>
+
+                <div style="flex: 1; min-width: 300px; font-size: 15px; color: #333; line-height: 1.8; display: flex; flex-direction: column; justify-content: center;"
+                    id="inceleDetaylar">
+                </div>
+            </div>
+
+            <div style="padding: 15px 25px; background: #f8f9fa; border-top: 1px solid #eee; text-align: right;">
+                <button onclick="document.getElementById('inceleModal').style.display='none'"
+                    style="padding: 10px 25px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">Kapat</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="reddetModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 10px; width: 400px;">
+            <h3 style="margin-top:0; color: #e74c3c;">İlanı Reddet</h3>
+            <p style="font-size: 14px; color: #555;">Müşteriye iletilecek ret sebebini detaylıca yazın:</p>
+            <textarea id="retSebebiInput" rows="4"
+                style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 15px;"
+                placeholder="Görseller net değil, kurallara aykırı vb..."></textarea>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="document.getElementById('reddetModal').style.display='none'"
+                    style="flex: 1; padding: 10px; background: #ddd; border: none; border-radius: 5px; cursor: pointer;">İptal</button>
+                <button id="retOnayBtn"
+                    style="flex: 1; padding: 10px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer;">Reddet
+                    ve Bildir</button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hakkımızda | A.C.A EMLAK</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body
+    style="background: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed; background-size: cover;">
+
+    <nav
+        style="position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: rgba(0, 0, 0, 0.65); box-sizing: border-box; z-index: 10000; backdrop-filter: blur(3px);">
+
+        <div class="logo">
+            <a href="index.html"
+                style="color: #ffffff; text-decoration: none; font-size: 24px; font-weight: bold; letter-spacing: 1px;">A.C.A
+                EMLAK</a>
+        </div>
+        <ul class="nav-links"
+            style="list-style: none; display: flex; gap: 25px; margin: 0; padding: 0; align-items: center;">
+            <li><a href="index.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Ana Sayfa</a></li>
+            <li><a href="ilan_olustur.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İlan Oluştur</a></li>
+            <li><a href="hakkimizda.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Hakkımızda</a></li>
+            <li><a href="iletisim.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İletişim</a></li>
+            <li id="navHesapKismi" style="margin-left: 10px;"></li>
+        </ul>
+    </nav>
+
+    <script>
+        // Navbar Dinamik Hesap Kontrolü
+        document.addEventListener('DOMContentLoaded', () => {
+            const navHesapKismi = document.getElementById('navHesapKismi');
+            const oturumUser = JSON.parse(localStorage.getItem('kullanici'));
+
+            if (oturumUser) {
+                // İsim veritabanında hangi sütundaysa onu bul (ad, isim, kullanici_adi vs.)
+                let kullaniciAdi = oturumUser.ad || oturumUser.isim || oturumUser.kullanici_adi || oturumUser.kullaniciAdi || oturumUser.ad_soyad;
+
+                // Eğer ismini veritabanında bulamazsa, e-postasının baş kısmını alsın (Örn: arda@gmail.com -> arda)
+                if (!kullaniciAdi && oturumUser.email) {
+                    kullaniciAdi = oturumUser.email.split('@')[0];
+                }
+
+                // Eğer hiçbir şey yoksa (çok düşük ihtimal) boş bırakır ama "Üye" yazmaz.
+                kullaniciAdi = kullaniciAdi || '';
+
+                // Sadece ikon ve isim çıkacak şekilde ekrana bas
+                navHesapKismi.innerHTML = `<a href="profil.html" style="color: #e74c3c; font-weight: bold; text-decoration: none; font-size: 15px; transition: 0.3s; display: flex; align-items: center; gap: 5px;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">&#128100; ${kullaniciAdi}</a>`;
+            } else {
+                // Giriş yapılmamışsa ince çerçeveli şık bir "Giriş Yap" butonu
+                navHesapKismi.innerHTML = `<a href="giris.html" style="color: #ffffff; border: 1px solid #ffffff; padding: 6px 15px; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.backgroundColor='#ffffff'; this.style.color='#000000'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ffffff'">Giriş Yap</a>`;
+            }
+        });
+    </script>
+
+    <div class="hakkimizda-sade-kutu">
+        <h2>Hakkımızda</h2>
+        <p>
+            1958 yılından bu yana, ticari gayrimenkul sektöründe güvenin ve dürüstlüğün adresi olmaya devam ediyoruz.
+            A.C.A Emlak olarak, yalnızca dükkan ve iş yeri alım, satım ve kiralama işlemlerine odaklanıyoruz.
+        </p>
+        <p>
+            Yarım asrı aşan tecrübemizle, işletmeniz için en doğru ve kazançlı lokasyonu bulmanıza yardımcı oluyoruz.
+            Kurulduğumuz ilk günden beri değişmeyen şeffaflık ilkemizle, yatırımlarınıza değer katmak için buradayız.
+        </p>
+    </div>
+
+</body>
+
+</html>

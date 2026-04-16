@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hesabım | A.C.A EMLAK</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .profil-kapsayici {
+            max-width: 450px;
+            margin: 120px auto 50px auto;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .profil-baslik {
+            text-align: center;
+            color: #ffffff;
+            margin-bottom: 20px;
+            font-size: 22px;
+            border-bottom: 2px solid #998c8c;
+            padding-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .bilgi-satiri {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #998c8c;
+        }
+
+        .bilgi-etiket {
+            font-weight: bold;
+            color: #433e3e;
+            width: 120px;
+            font-size: 14px;
+        }
+
+        .bilgi-deger {
+            flex: 1;
+            color: #222;
+            font-size: 14px;
+        }
+
+        .duzenle-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #ffffff;
+            font-size: 16px;
+            transition: 0.3s;
+            padding: 0;
+        }
+
+        .duzenle-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .profil-butonlar {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-genel {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .btn-ana {
+            background-color: #1a252f;
+        }
+
+        .btn-ana:hover {
+            background-color: #2c3e50;
+        }
+
+        .btn-cikis {
+            background-color: #e74c3c;
+        }
+
+        .btn-cikis:hover {
+            background-color: #c0392b;
+        }
+
+        /* --- ÖZEL POP-UP (MODAL) STİLLERİ --- */
+        .profil-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .profil-modal-kutu {
+            background: #ffffff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            animation: popupAcilis 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popupAcilis {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .profil-modal-baslik {
+            font-size: 22px;
+            color: #1a252f;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .profil-modal-mesaj {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .profil-modal-input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 25px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+            background-color: #f9f9f9;
+            transition: 0.3s;
+        }
+
+        .profil-modal-input:focus {
+            border-color: #1a73e8;
+            outline: none;
+            background-color: #fff;
+        }
+
+        .profil-modal-butonlar {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .modal-btn-iptal {
+            background-color: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .modal-btn-iptal:hover {
+            background-color: #cbd5e0;
+        }
+
+        .modal-btn-onay {
+            color: white;
+            background-color: #1a73e8;
+        }
+
+        .modal-btn-onay:hover {
+            filter: brightness(0.9);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body style="background-color: #f4f6f9;">
+
+    <nav
+        style="position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: rgba(0, 0, 0, 0.65); box-sizing: border-box; z-index: 10000; backdrop-filter: blur(3px);">
+
+        <div class="logo">
+            <a href="index.html"
+                style="color: #ffffff; text-decoration: none; font-size: 24px; font-weight: bold; letter-spacing: 1px;">A.C.A
+                EMLAK</a>
+        </div>
+        <ul class="nav-links"
+            style="list-style: none; display: flex; gap: 25px; margin: 0; padding: 0; align-items: center;">
+            <li><a href="index.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Ana Sayfa</a></li>
+            <li><a href="ilan_olustur.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İlan Oluştur</a></li>
+            <li><a href="hakkimizda.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Hakkımızda</a></li>
+            <li><a href="iletisim.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İletişim</a></li>
+            <li id="navHesapKismi" style="margin-left: 10px;"></li>
+        </ul>
+    </nav>
+
+    <div class="profil-kapsayici">
+        <h2 class="profil-baslik">Kullanıcı Profilim</h2>
+
+        <div id="profilMesaj" style="text-align:center; font-weight:bold; margin-bottom:15px;"></div>
+
+        <div class="bilgi-satiri">
+            <span class="bilgi-etiket">Ad Soyad:</span>
+            <span class="bilgi-deger" id="proAd">Yükleniyor...</span>
+        </div>
+        <div class="bilgi-satiri">
+            <span class="bilgi-etiket">Doğum Tarihi:</span>
+            <span class="bilgi-deger" id="proDogum">Yükleniyor...</span>
+        </div>
+        <div class="bilgi-satiri">
+            <span class="bilgi-etiket">E-posta:</span>
+            <span class="bilgi-deger" id="proEmail">Yükleniyor...</span>
+            <button class="duzenle-btn" onclick="guncellemeModalGoster('email')"
+                title="E-postayı Düzenle">&#9998;</button>
+        </div>
+        <div class="bilgi-satiri">
+            <span class="bilgi-etiket">Telefon:</span>
+            <span class="bilgi-deger" id="proTelefon">Yükleniyor...</span>
+            <button class="duzenle-btn" onclick="guncellemeModalGoster('telefon')"
+                title="Telefonu Düzenle">&#9998;</button>
+        </div>
+
+        <div class="profil-butonlar">
+            <button class="btn-genel" style="background-color: #3498db; color: white;"
+                onclick="window.location.href='ilanlarim.html'">İlanlarım</button>
+            <button class="btn-genel btn-ana" onclick="window.location.href='index.html'">Ana Sayfaya Dön</button>
+            <button class="btn-genel btn-cikis" onclick="cikisModalGoster()">Güvenli Çıkış</button>
+        </div>
+    </div>
+
+    <div id="profilModalOverlay" class="profil-modal-overlay">
+        <div class="profil-modal-kutu">
+            <h3 id="profilModalBaslik" class="profil-modal-baslik">Başlık</h3>
+            <p id="profilModalMesaj" class="profil-modal-mesaj">Mesaj buraya gelecek</p>
+
+            <div id="modalInputAlani">
+                <input type="text" id="profilModalInput" class="profil-modal-input" placeholder="Yeni değeri girin...">
+                <div id="modalHataMesaji" style="color: red; font-size: 13px; margin-bottom: 15px; display: none;">
+                    Lütfen boş bırakmayın!</div>
+            </div>
+
+            <div class="profil-modal-butonlar">
+                <button class="modal-btn modal-btn-iptal" onclick="modalKapat()">İptal</button>
+                <button id="modalOnayBtn" class="modal-btn modal-btn-onay" onclick="modalOnaylandi()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const aktifKullanici = JSON.parse(localStorage.getItem('kullanici'));
+        let islemTuru = '';
+        let guncellenecekTur = '';
+
+        if (!aktifKullanici) {
+            window.location.href = 'giris.html';
+        }
+
+        async function profilBilgileriniGetir() {
+            try {
+                const response = await fetch(`/api/kullanici/${aktifKullanici.id}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('proAd').textContent = data.ad_soyad || data.ad || data.kullanici_adi;
+
+                    if (data.dogum_tarihi) {
+                        const tarih = new Date(data.dogum_tarihi);
+                        document.getElementById('proDogum').textContent = tarih.toLocaleDateString('tr-TR');
+                    } else {
+                        document.getElementById('proDogum').textContent = 'Belirtilmemiş';
+                    }
+
+                    document.getElementById('proEmail').textContent = data.email;
+                    document.getElementById('proTelefon').textContent = data.telefon || 'Belirtilmemiş';
+                }
+            } catch (error) {
+                console.error('Bilgiler çekilemedi.');
+            }
+        }
+
+        // Güncelleme Pop-up
+        function guncellemeModalGoster(tur) {
+            islemTuru = 'guncelleme';
+            guncellenecekTur = tur;
+
+            document.getElementById('profilModalBaslik').textContent = tur === 'email' ? 'E-posta Güncelle' : 'Telefon Güncelle';
+            document.getElementById('profilModalMesaj').textContent = `Lütfen yeni ${tur === 'email' ? 'e-posta adresinizi' : 'telefon numaranızı'} girin.`;
+            document.getElementById('modalInputAlani').style.display = 'block';
+            const mevcutDeger = tur === 'email' ? document.getElementById('proEmail').textContent : document.getElementById('proTelefon').textContent;
+            const inputKutusu = document.getElementById('profilModalInput');
+            inputKutusu.type = tur === 'email' ? 'email' : 'tel';
+            inputKutusu.value = mevcutDeger === 'Belirtilmemiş' ? '' : mevcutDeger;
+            document.getElementById('modalHataMesaji').style.display = 'none';
+
+            const onayBtn = document.getElementById('modalOnayBtn');
+            onayBtn.textContent = 'Kaydet';
+            onayBtn.style.backgroundColor = '#1a73e8';
+
+            document.getElementById('profilModalOverlay').style.display = 'flex';
+            inputKutusu.focus();
+        }
+
+        // Çıkış Pop-up
+        function cikisModalGoster() {
+            islemTuru = 'cikis';
+
+            document.getElementById('profilModalBaslik').textContent = 'Güvenli Çıkış';
+            document.getElementById('profilModalMesaj').textContent = 'Hesabınızdan çıkış yapmak istediğinize emin misiniz?';
+            document.getElementById('modalInputAlani').style.display = 'none';
+            const onayBtn = document.getElementById('modalOnayBtn');
+            onayBtn.textContent = 'Evet, Çıkış Yap';
+            onayBtn.style.backgroundColor = '#e74c3c';
+            document.getElementById('profilModalOverlay').style.display = 'flex';
+        }
+
+        function modalKapat() {
+            document.getElementById('profilModalOverlay').style.display = 'none';
+        }
+
+        function modalOnaylandi() {
+            if (islemTuru === 'cikis') {
+                localStorage.removeItem('kullanici');
+                window.location.href = 'giris.html';
+            } else if (islemTuru === 'guncelleme') {
+                bilgiyiVeritabaninaKaydet();
+            }
+        }
+
+        async function bilgiyiVeritabaninaKaydet() {
+            const yeniDeger = document.getElementById('profilModalInput').value.trim();
+            const hataMesaji = document.getElementById('modalHataMesaji');
+
+            if (yeniDeger === '') {
+                hataMesaji.style.display = 'block';
+                return;
+            }
+
+            modalKapat();
+
+            const mevcutEmail = document.getElementById('proEmail').textContent;
+            const mevcutTelefon = document.getElementById('proTelefon').textContent;
+
+            const guncelVeri = {
+                id: aktifKullanici.id,
+                email: guncellenecekTur === 'email' ? yeniDeger : mevcutEmail,
+                telefon: guncellenecekTur === 'telefon' ? yeniDeger : mevcutTelefon
+            };
+
+            const mesajKutu = document.getElementById('profilMesaj');
+            mesajKutu.textContent = 'Güncelleniyor...';
+            mesajKutu.style.color = '#1a73e8';
+
+            try {
+                const response = await fetch('/api/kullanici/guncelle', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(guncelVeri)
+                });
+                const sonuc = await response.json();
+
+                if (response.ok) {
+                    mesajKutu.textContent = sonuc.mesaj;
+                    mesajKutu.style.color = 'green';
+                    profilBilgileriniGetir();
+
+                    if (guncellenecekTur === 'email') {
+                        aktifKullanici.email = yeniDeger;
+                        localStorage.setItem('kullanici', JSON.stringify(aktifKullanici));
+                    }
+                } else {
+                    mesajKutu.textContent = sonuc.mesaj;
+                    mesajKutu.style.color = 'red';
+                }
+            } catch (error) {
+                mesajKutu.textContent = 'Bağlantı hatası.';
+                mesajKutu.style.color = 'red';
+            }
+
+            setTimeout(() => { mesajKutu.textContent = ''; }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', profilBilgileriniGetir);
+
+        // Navbar Dinamik Hesap Kontrolü
+        document.addEventListener('DOMContentLoaded', () => {
+            const navHesapKismi = document.getElementById('navHesapKismi');
+            const oturumUser = JSON.parse(localStorage.getItem('kullanici'));
+
+            if (oturumUser) {
+                let kullaniciAdi = oturumUser.ad || oturumUser.isim || oturumUser.kullanici_adi || oturumUser.kullaniciAdi || oturumUser.ad_soyad;
+
+                if (!kullaniciAdi && oturumUser.email) {
+                    kullaniciAdi = oturumUser.email.split('@')[0];
+                }
+                kullaniciAdi = kullaniciAdi || '';
+
+                navHesapKismi.innerHTML = `<a href="profil.html" style="color: #e74c3c; font-weight: bold; text-decoration: none; font-size: 15px; transition: 0.3s; display: flex; align-items: center; gap: 5px;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">&#128100; ${kullaniciAdi}</a>`;
+            } else {
+                navHesapKismi.innerHTML = `<a href="giris.html" style="color: #ffffff; border: 1px solid #ffffff; padding: 6px 15px; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.backgroundColor='#ffffff'; this.style.color='#000000'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ffffff'">Giriş Yap</a>`;
+            }
+        });
+    </script>
+</body>
+
+</html>
