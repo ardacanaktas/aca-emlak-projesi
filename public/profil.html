@@ -14,6 +14,8 @@
             padding: 30px;
             border-radius: 12px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            /* DÜZELTME: Rozetin kutudan dışarı taşmasını engeller */
         }
 
         .profil-baslik {
@@ -202,6 +204,8 @@
     </style>
 </head>
 
+<script src="app.js"></script>
+
 <body style="background-color: #f4f6f9;">
 
     <nav
@@ -231,6 +235,8 @@
     </nav>
 
     <div class="profil-kapsayici">
+        <div id="proRozetAlani" style="position: absolute; right: 20px; top: 20px; z-index: 10;"></div>
+
         <h2 class="profil-baslik">Kullanıcı Profilim</h2>
 
         <div id="profilMesaj" style="text-align:center; font-weight:bold; margin-bottom:15px;"></div>
@@ -259,183 +265,202 @@
         <div class="profil-butonlar">
             <button class="btn-genel" style="background-color: #3498db; color: white;"
                 onclick="window.location.href='ilanlarim.html'">İlanlarım</button>
+            <button class="btn-genel" style="background-color: #f39c12; color: white;"
+                onclick="window.location.href='favorilerim.html'">Favorilerim</button>
+        </div>
+        <div class="profil-butonlar" style="margin-top: 10px;">
             <button class="btn-genel btn-ana" onclick="window.location.href='index.html'">Ana Sayfaya Dön</button>
             <button class="btn-genel btn-cikis" onclick="cikisModalGoster()">Güvenli Çıkış</button>
         </div>
-    </div>
 
-    <div id="profilModalOverlay" class="profil-modal-overlay">
-        <div class="profil-modal-kutu">
-            <h3 id="profilModalBaslik" class="profil-modal-baslik">Başlık</h3>
-            <p id="profilModalMesaj" class="profil-modal-mesaj">Mesaj buraya gelecek</p>
+        <div id="profilModalOverlay" class="profil-modal-overlay">
+            <div class="profil-modal-kutu">
+                <h3 id="profilModalBaslik" class="profil-modal-baslik">Başlık</h3>
+                <p id="profilModalMesaj" class="profil-modal-mesaj">Mesaj buraya gelecek</p>
 
-            <div id="modalInputAlani">
-                <input type="text" id="profilModalInput" class="profil-modal-input" placeholder="Yeni değeri girin...">
-                <div id="modalHataMesaji" style="color: red; font-size: 13px; margin-bottom: 15px; display: none;">
-                    Lütfen boş bırakmayın!</div>
-            </div>
+                <div id="modalInputAlani">
+                    <input type="text" id="profilModalInput" class="profil-modal-input"
+                        placeholder="Yeni değeri girin...">
+                    <div id="modalHataMesaji" style="color: red; font-size: 13px; margin-bottom: 15px; display: none;">
+                        Lütfen boş bırakmayın!</div>
+                </div>
 
-            <div class="profil-modal-butonlar">
-                <button class="modal-btn modal-btn-iptal" onclick="modalKapat()">İptal</button>
-                <button id="modalOnayBtn" class="modal-btn modal-btn-onay" onclick="modalOnaylandi()">Kaydet</button>
+                <div class="profil-modal-butonlar">
+                    <button class="modal-btn modal-btn-iptal" onclick="modalKapat()">İptal</button>
+                    <button id="modalOnayBtn" class="modal-btn modal-btn-onay"
+                        onclick="modalOnaylandi()">Kaydet</button>
+                </div>
             </div>
         </div>
-    </div>
 
-    <script>
-        const aktifKullanici = JSON.parse(localStorage.getItem('kullanici'));
-        let islemTuru = '';
-        let guncellenecekTur = '';
+        <script>
+            const aktifKullanici = JSON.parse(localStorage.getItem('kullanici'));
+            let islemTuru = '';
+            let guncellenecekTur = '';
 
-        if (!aktifKullanici) {
-            window.location.href = 'giris.html';
-        }
-
-        async function profilBilgileriniGetir() {
-            try {
-                const response = await fetch(`/api/kullanici/${aktifKullanici.id}`);
-                const data = await response.json();
-
-                if (response.ok) {
-                    document.getElementById('proAd').textContent = data.ad_soyad || data.ad || data.kullanici_adi;
-
-                    if (data.dogum_tarihi) {
-                        const tarih = new Date(data.dogum_tarihi);
-                        document.getElementById('proDogum').textContent = tarih.toLocaleDateString('tr-TR');
-                    } else {
-                        document.getElementById('proDogum').textContent = 'Belirtilmemiş';
-                    }
-
-                    document.getElementById('proEmail').textContent = data.email;
-                    document.getElementById('proTelefon').textContent = data.telefon || 'Belirtilmemiş';
-                }
-            } catch (error) {
-                console.error('Bilgiler çekilemedi.');
-            }
-        }
-
-        // Güncelleme Pop-up
-        function guncellemeModalGoster(tur) {
-            islemTuru = 'guncelleme';
-            guncellenecekTur = tur;
-
-            document.getElementById('profilModalBaslik').textContent = tur === 'email' ? 'E-posta Güncelle' : 'Telefon Güncelle';
-            document.getElementById('profilModalMesaj').textContent = `Lütfen yeni ${tur === 'email' ? 'e-posta adresinizi' : 'telefon numaranızı'} girin.`;
-            document.getElementById('modalInputAlani').style.display = 'block';
-            const mevcutDeger = tur === 'email' ? document.getElementById('proEmail').textContent : document.getElementById('proTelefon').textContent;
-            const inputKutusu = document.getElementById('profilModalInput');
-            inputKutusu.type = tur === 'email' ? 'email' : 'tel';
-            inputKutusu.value = mevcutDeger === 'Belirtilmemiş' ? '' : mevcutDeger;
-            document.getElementById('modalHataMesaji').style.display = 'none';
-
-            const onayBtn = document.getElementById('modalOnayBtn');
-            onayBtn.textContent = 'Kaydet';
-            onayBtn.style.backgroundColor = '#1a73e8';
-
-            document.getElementById('profilModalOverlay').style.display = 'flex';
-            inputKutusu.focus();
-        }
-
-        // Çıkış Pop-up
-        function cikisModalGoster() {
-            islemTuru = 'cikis';
-
-            document.getElementById('profilModalBaslik').textContent = 'Güvenli Çıkış';
-            document.getElementById('profilModalMesaj').textContent = 'Hesabınızdan çıkış yapmak istediğinize emin misiniz?';
-            document.getElementById('modalInputAlani').style.display = 'none';
-            const onayBtn = document.getElementById('modalOnayBtn');
-            onayBtn.textContent = 'Evet, Çıkış Yap';
-            onayBtn.style.backgroundColor = '#e74c3c';
-            document.getElementById('profilModalOverlay').style.display = 'flex';
-        }
-
-        function modalKapat() {
-            document.getElementById('profilModalOverlay').style.display = 'none';
-        }
-
-        function modalOnaylandi() {
-            if (islemTuru === 'cikis') {
-                localStorage.removeItem('kullanici');
+            if (!aktifKullanici) {
                 window.location.href = 'giris.html';
-            } else if (islemTuru === 'guncelleme') {
-                bilgiyiVeritabaninaKaydet();
-            }
-        }
-
-        async function bilgiyiVeritabaninaKaydet() {
-            const yeniDeger = document.getElementById('profilModalInput').value.trim();
-            const hataMesaji = document.getElementById('modalHataMesaji');
-
-            if (yeniDeger === '') {
-                hataMesaji.style.display = 'block';
-                return;
             }
 
-            modalKapat();
+            async function profilBilgileriniGetir() {
+                try {
+                    const response = await fetch(`/api/kullanici/${aktifKullanici.id}`);
+                    const data = await response.json();
 
-            const mevcutEmail = document.getElementById('proEmail').textContent;
-            const mevcutTelefon = document.getElementById('proTelefon').textContent;
+                    if (response.ok) {
+                        document.getElementById('proAd').textContent = data.ad_soyad || data.ad || data.kullanici_adi;
 
-            const guncelVeri = {
-                id: aktifKullanici.id,
-                email: guncellenecekTur === 'email' ? yeniDeger : mevcutEmail,
-                telefon: guncellenecekTur === 'telefon' ? yeniDeger : mevcutTelefon
-            };
+                        if (data.dogum_tarihi) {
+                            const tarih = new Date(data.dogum_tarihi);
+                            document.getElementById('proDogum').textContent = tarih.toLocaleDateString('tr-TR');
+                        } else {
+                            document.getElementById('proDogum').textContent = 'Belirtilmemiş';
+                        }
 
-            const mesajKutu = document.getElementById('profilMesaj');
-            mesajKutu.textContent = 'Güncelleniyor...';
-            mesajKutu.style.color = '#1a73e8';
-
-            try {
-                const response = await fetch('/api/kullanici/guncelle', {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(guncelVeri)
-                });
-                const sonuc = await response.json();
-
-                if (response.ok) {
-                    mesajKutu.textContent = sonuc.mesaj;
-                    mesajKutu.style.color = 'green';
-                    profilBilgileriniGetir();
-
-                    if (guncellenecekTur === 'email') {
-                        aktifKullanici.email = yeniDeger;
-                        localStorage.setItem('kullanici', JSON.stringify(aktifKullanici));
+                        document.getElementById('proEmail').textContent = data.email;
+                        document.getElementById('proTelefon').textContent = data.telefon || 'Belirtilmemiş';
                     }
-                } else {
-                    mesajKutu.textContent = sonuc.mesaj;
+                } catch (error) {
+                    console.error('Bilgiler çekilemedi.');
+                }
+            }
+
+            // Güncelleme Pop-up
+            function guncellemeModalGoster(tur) {
+                islemTuru = 'guncelleme';
+                guncellenecekTur = tur;
+
+                document.getElementById('profilModalBaslik').textContent = tur === 'email' ? 'E-posta Güncelle' : 'Telefon Güncelle';
+                document.getElementById('profilModalMesaj').textContent = `Lütfen yeni ${tur === 'email' ? 'e-posta adresinizi' : 'telefon numaranızı'} girin.`;
+                document.getElementById('modalInputAlani').style.display = 'block';
+                const mevcutDeger = tur === 'email' ? document.getElementById('proEmail').textContent : document.getElementById('proTelefon').textContent;
+                const inputKutusu = document.getElementById('profilModalInput');
+                inputKutusu.type = tur === 'email' ? 'email' : 'tel';
+                inputKutusu.value = mevcutDeger === 'Belirtilmemiş' ? '' : mevcutDeger;
+                document.getElementById('modalHataMesaji').style.display = 'none';
+
+                const onayBtn = document.getElementById('modalOnayBtn');
+                onayBtn.textContent = 'Kaydet';
+                onayBtn.style.backgroundColor = '#1a73e8';
+
+                document.getElementById('profilModalOverlay').style.display = 'flex';
+                inputKutusu.focus();
+            }
+
+            // Çıkış Pop-up
+            function cikisModalGoster() {
+                islemTuru = 'cikis';
+
+                document.getElementById('profilModalBaslik').textContent = 'Güvenli Çıkış';
+                document.getElementById('profilModalMesaj').textContent = 'Hesabınızdan çıkış yapmak istediğinize emin misiniz?';
+                document.getElementById('modalInputAlani').style.display = 'none';
+                const onayBtn = document.getElementById('modalOnayBtn');
+                onayBtn.textContent = 'Evet, Çıkış Yap';
+                onayBtn.style.backgroundColor = '#e74c3c';
+                document.getElementById('profilModalOverlay').style.display = 'flex';
+            }
+
+            function modalKapat() {
+                document.getElementById('profilModalOverlay').style.display = 'none';
+            }
+
+            function modalOnaylandi() {
+                if (islemTuru === 'cikis') {
+                    localStorage.removeItem('kullanici');
+                    window.location.href = 'giris.html';
+                } else if (islemTuru === 'guncelleme') {
+                    bilgiyiVeritabaninaKaydet();
+                }
+            }
+
+            async function bilgiyiVeritabaninaKaydet() {
+                const yeniDeger = document.getElementById('profilModalInput').value.trim();
+                const hataMesaji = document.getElementById('modalHataMesaji');
+
+                if (yeniDeger === '') {
+                    hataMesaji.style.display = 'block';
+                    return;
+                }
+
+                modalKapat();
+
+                const mevcutEmail = document.getElementById('proEmail').textContent;
+                const mevcutTelefon = document.getElementById('proTelefon').textContent;
+
+                const guncelVeri = {
+                    id: aktifKullanici.id,
+                    email: guncellenecekTur === 'email' ? yeniDeger : mevcutEmail,
+                    telefon: guncellenecekTur === 'telefon' ? yeniDeger : mevcutTelefon
+                };
+
+                const mesajKutu = document.getElementById('profilMesaj');
+                mesajKutu.textContent = 'Güncelleniyor...';
+                mesajKutu.style.color = '#1a73e8';
+
+                try {
+                    const response = await fetch('/api/kullanici/guncelle', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(guncelVeri)
+                    });
+                    const sonuc = await response.json();
+
+                    if (response.ok) {
+                        mesajKutu.textContent = sonuc.mesaj;
+                        mesajKutu.style.color = 'green';
+                        profilBilgileriniGetir();
+
+                        if (guncellenecekTur === 'email') {
+                            aktifKullanici.email = yeniDeger;
+                            localStorage.setItem('kullanici', JSON.stringify(aktifKullanici));
+                        }
+                    } else {
+                        mesajKutu.textContent = sonuc.mesaj;
+                        mesajKutu.style.color = 'red';
+                    }
+                } catch (error) {
+                    mesajKutu.textContent = 'Bağlantı hatası.';
                     mesajKutu.style.color = 'red';
                 }
-            } catch (error) {
-                mesajKutu.textContent = 'Bağlantı hatası.';
-                mesajKutu.style.color = 'red';
+
+                setTimeout(() => { mesajKutu.textContent = ''; }, 3000);
             }
 
-            setTimeout(() => { mesajKutu.textContent = ''; }, 3000);
-        }
+            document.addEventListener('DOMContentLoaded', profilBilgileriniGetir);
 
-        document.addEventListener('DOMContentLoaded', profilBilgileriniGetir);
+            // Navbar Dinamik Hesap Kontrolü
+            document.addEventListener('DOMContentLoaded', () => {
+                const navHesapKismi = document.getElementById('navHesapKismi');
+                const oturumUser = JSON.parse(localStorage.getItem('kullanici'));
 
-        // Navbar Dinamik Hesap Kontrolü
-        document.addEventListener('DOMContentLoaded', () => {
-            const navHesapKismi = document.getElementById('navHesapKismi');
-            const oturumUser = JSON.parse(localStorage.getItem('kullanici'));
+                if (oturumUser) {
+                    let kullaniciAdi = oturumUser.ad || oturumUser.isim || oturumUser.kullanici_adi || oturumUser.kullaniciAdi || oturumUser.ad_soyad;
 
-            if (oturumUser) {
-                let kullaniciAdi = oturumUser.ad || oturumUser.isim || oturumUser.kullanici_adi || oturumUser.kullaniciAdi || oturumUser.ad_soyad;
+                    if (!kullaniciAdi && oturumUser.email) {
+                        kullaniciAdi = oturumUser.email.split('@')[0];
+                    }
+                    kullaniciAdi = kullaniciAdi || '';
 
-                if (!kullaniciAdi && oturumUser.email) {
-                    kullaniciAdi = oturumUser.email.split('@')[0];
+                    navHesapKismi.innerHTML = `<a href="profil.html" style="color: #e74c3c; font-weight: bold; text-decoration: none; font-size: 15px; transition: 0.3s; display: flex; align-items: center; gap: 5px;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">&#128100; ${kullaniciAdi}</a>`;
+                } else {
+                    navHesapKismi.innerHTML = `<a href="giris.html" style="color: #ffffff; border: 1px solid #ffffff; padding: 6px 15px; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.backgroundColor='#ffffff'; this.style.color='#000000'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ffffff'">Giriş Yap</a>`;
                 }
-                kullaniciAdi = kullaniciAdi || '';
+            });
 
-                navHesapKismi.innerHTML = `<a href="profil.html" style="color: #e74c3c; font-weight: bold; text-decoration: none; font-size: 15px; transition: 0.3s; display: flex; align-items: center; gap: 5px;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">&#128100; ${kullaniciAdi}</a>`;
-            } else {
-                navHesapKismi.innerHTML = `<a href="giris.html" style="color: #ffffff; border: 1px solid #ffffff; padding: 6px 15px; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.backgroundColor='#ffffff'; this.style.color='#000000'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ffffff'">Giriş Yap</a>`;
-            }
-        });
-    </script>
+
+            document.addEventListener("DOMContentLoaded", () => {
+                const rozetAlani = document.getElementById('proRozetAlani');
+                const aktifKullanici = JSON.parse(localStorage.getItem('kullanici'));
+
+                if (aktifKullanici && rozetAlani) {
+                    if (aktifKullanici.uyelik_tipi === 'pro') {
+                        rozetAlani.innerHTML = `<span style="background: #f1c40f; color: #000; padding: 8px 15px; border-radius: 20px; font-weight: bold; font-size: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">🏆 PRO Üye</span>`;
+                    } else {
+                        rozetAlani.innerHTML = `<a href="pro_uyelik.html" style="background: #e74c3c; color: white; padding: 8px 15px; border-radius: 20px; font-weight: bold; font-size: 14px; text-decoration: none; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">🚀 PRO'ya Yükselt</a>`;
+                    }
+                }
+            });
+        </script>
 </body>
 
 </html>

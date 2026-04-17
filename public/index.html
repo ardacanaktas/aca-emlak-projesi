@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
+<script src="app.js"></script>
+
 <body>
 
     <nav
@@ -83,14 +85,14 @@
                     <label style="display: block; margin-bottom: 5px; font-size: 13px; color: #ccc;">Oda Sayısı</label>
                     <select name="oda_sayisi" id="filtreOdaSayisi" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white;">
                         <option value="">Tümü</option>
-                        </select>
+                    </select>
                 </div>
 
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-size: 13px; color: #ccc;">Bulunduğu Kat</label>
                     <select name="kat" id="filtreKat" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; background: #222; color: white;">
                         <option value="">Tümü</option>
-                        </select>
+                    </select>
                 </div>
 
                 <div>
@@ -120,7 +122,7 @@
 
         <div
             style="flex-grow: 1; background: rgba(0,0,0,0.4); backdrop-filter: blur(5px); border-radius: 0 8px 8px 0; padding: 25px; min-height: 500px;">
-            <div class="ilan-grid" id="ilanGridKutusu"
+            <div class="ilan-merkezi" id="ilanGridKutusu"
                 style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px;">
             </div>
         </div>
@@ -128,24 +130,6 @@
     </div>
 
     <script>
-        setTimeout(() => {
-            const user = JSON.parse(localStorage.getItem('kullanici'));
-
-            if (user) {
-                const navMenu = document.querySelector('.nav-links');
-
-                if (navMenu) {
-                    const sonLink = navMenu.lastElementChild;
-                    const isim = user.ad_soyad ? user.ad_soyad : "Hesabım";
-                    sonLink.innerHTML = `
-                        <a href="profil.html" style="color: #e74c3c; font-weight: bold; font-size: 15px;">
-                            &#128100; ${isim}
-                        </a>
-                    `;
-                }
-            }
-        }, 200);
-
         // Navbar Dinamik Hesap Kontrolü
         document.addEventListener('DOMContentLoaded', () => {
             const navHesapKismi = document.getElementById('navHesapKismi');
@@ -163,12 +147,12 @@
             }
         });
 
-        // FİLTRELEME VE İLANLARI ÇEKME KISMI (TEK BİR BLOK HALİNE GETİRİLDİ)
+        // FİLTRELEME VE İLANLARI ÇEKME KISMI
         document.addEventListener("DOMContentLoaded", () => {
             
             // 1. Şehir ve İlçe Verileri
             const konumVerisi = {
-                "Ankara": { "Çankaya": [], "Yenimahalle": [], "Keçiören": [], "Mamak": [], "Etimesgut": [], "Altındağ": [], "Sincan": [], "Pursaklar": [] },
+                "Ankara": { "Çankaya": [], "Yenimahalle": [], "Keçiören": [], "Mamak": [], "Etimesgut": [], "Altındağ": [], "Sincan": [], "Pursaklar": [], "Kazan": [] },
                 "İstanbul": { "Kadıköy": [], "Beşiktaş": [], "Şişli": [], "Üsküdar": [], "Maltepe": [] },
                 "İzmir": { "Konak": [], "Bornova": [], "Karşıyaka": [], "Buca": [] },
                 "Adana": { "Seyhan": [], "Çukurova": [], "Yüreğir": [] }
@@ -264,7 +248,9 @@
                             }
                         }
 
-                        // Resmin taşmasını engelleyen <img> etiketi (object-fit: cover) kullanıldı
+                        // Fiyatı binlik ayracıyla göster (Örn: 15.000 TL)
+                        const formatliFiyat = Number(ilan.fiyat).toLocaleString('tr-TR');
+
                         const kartHtml = `
                         <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.3); transition: transform 0.2s; cursor:pointer; display: flex; flex-direction: column;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'" onclick="window.location.href='ilan_detay.html?id=${ilan.id}'">
                             
@@ -272,7 +258,7 @@
                             
                             <div style="padding: 15px; flex-grow: 1;">
                                 <h4 style="margin: 0 0 10px 0; color: #222; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ilan.baslik}</h4>
-                                <div style="color: #e74c3c; font-weight: bold; font-size: 18px; margin-bottom: 8px;">${ilan.fiyat} TL</div>
+                                <div style="color: #e74c3c; font-weight: bold; font-size: 18px; margin-bottom: 8px;">${formatliFiyat} TL</div>
                                 <div style="color: #555; font-size: 13px; font-weight: 500;">📍 ${ilan.il || ''} - ${ilan.ilce || ''}</div>
                                 <div style="display:flex; justify-content: space-between; color: #777; font-size: 12px; margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px;">
                                     <span>🛏️ ${ilan.oda_sayisi || '-'}</span>

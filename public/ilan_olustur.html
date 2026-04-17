@@ -113,9 +113,11 @@
     </style>
 </head>
 
+<script src="app.js"></script>
+
 <body style="background-color: #f4f4f4;">
 
-<nav
+    <nav
         style="position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: rgba(0, 0, 0, 0.65); box-sizing: border-box; z-index: 10000; backdrop-filter: blur(3px);">
 
         <div class="logo">
@@ -465,24 +467,27 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(ilanVerisi)
                     });
-
                     const data = await response.json();
 
                     if (response.ok) {
                         mesajKutusu.style.color = '#2ecc71';
                         mesajKutusu.textContent = 'Harika! İlanınız başarıyla onaya gönderildi.';
-                        document.getElementById('kapsamliIlanFormu').reset(); // Formu temizle
+                        document.getElementById('kapsamliIlanFormu').reset();
                         document.getElementById('resimSecimMetni').textContent = 'Fotoğrafları Seçmek İçin Tıklayın';
-
                         setTimeout(() => { window.location.href = 'profil.html'; }, 2000);
+                    } else if (response.status === 403 && data.limitDoldu) {
+                        // YENİ: LİMİT DOLDUYSA ÖDEME SAYFASINA YÖNLENDİR
+                        mesajKutusu.style.color = '#e74c3c';
+                        mesajKutusu.textContent = data.mesaj;
+                        setTimeout(() => { window.location.href = 'pro_uyelik.html'; }, 2500);
                     } else {
                         mesajKutusu.style.color = '#e74c3c';
-                        mesajKutusu.textContent = data.mesaj || 'İlan gönderilirken bir hata oluştu.';
+                        mesajKutusu.textContent = data.mesaj || 'İlan gönderilirken hata oluştu.';
                         gonderButonu.disabled = false;
                     }
                 } catch (error) {
                     mesajKutusu.style.color = '#e74c3c';
-                    mesajKutusu.textContent = 'Sunucuya ulaşılamadı. Lütfen daha sonra tekrar deneyin.';
+                    mesajKutusu.textContent = 'Sunucuya ulaşılamadı. Lütfen tekrar deneyin.';
                     gonderButonu.disabled = false;
                 }
             });

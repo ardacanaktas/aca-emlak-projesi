@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favori İlanlarım | A.C.A EMLAK</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<script src="app.js"></script>
+
+<body
+    style="background: url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1600&q=80') center/cover fixed;">
+
+    <nav
+        style="position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: rgba(0, 0, 0, 0.65); box-sizing: border-box; z-index: 10000; backdrop-filter: blur(3px);">
+
+        <div class="logo">
+            <a href="index.html"
+                style="color: #ffffff; text-decoration: none; font-size: 24px; font-weight: bold; letter-spacing: 1px;">A.C.A
+                EMLAK</a>
+        </div>
+        <ul class="nav-links"
+            style="list-style: none; display: flex; gap: 25px; margin: 0; padding: 0; align-items: center;">
+            <li><a href="index.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Ana Sayfa</a></li>
+            <li><a href="ilan_olustur.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İlan Oluştur</a></li>
+            <li><a href="hakkimizda.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">Hakkımızda</a></li>
+            <li><a href="iletisim.html"
+                    style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; transition: 0.3s;"
+                    onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">İletişim</a></li>
+            <li id="navHesapKismi" style="margin-left: 10px;"></li>
+        </ul>
+    </nav>
+
+    <div
+        style="max-width: 1200px; margin: 120px auto 50px auto; padding: 30px; background: rgba(0, 0, 0, 0.8); border-radius: 12px; backdrop-filter: blur(5px);">
+        <h2 style="color: white; border-bottom: 2px solid #555; padding-bottom: 15px; margin-bottom: 25px;">Favori
+            İlanlarım</h2>
+
+        <div id="favoriGrid"
+            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px;">
+            <div style="color: white;">Favorileriniz yükleniyor...</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const aktifKullanici = JSON.parse(localStorage.getItem('kullanici'));
+            if (!aktifKullanici) return window.location.href = 'giris.html';
+
+            const grid = document.getElementById('favoriGrid');
+
+            try {
+                const response = await fetch(`/api/kullanici/${aktifKullanici.id}/favoriler`);
+                const ilanlar = await response.json();
+
+                grid.innerHTML = '';
+
+                if (ilanlar.length === 0) {
+                    grid.innerHTML = `<div style="color: #ccc; grid-column: 1/-1;">Henüz hiçbir ilanı favorilerinize eklemediniz.</div>`;
+                    return;
+                }
+
+                // App.js içindeki resim parçalama fonksiyonunun kopyası
+                const resimleriParcala = (resimMetni) => {
+                    if (!resimMetni) return ['default.jpg'];
+                    if (resimMetni.includes('|#|')) return resimMetni.split('|#|');
+                    if (resimMetni.startsWith('data:image')) return [resimMetni];
+                    return resimMetni.split(',');
+                };
+
+                ilanlar.forEach(ilan => {
+                    const ilkResim = resimleriParcala(ilan.resimler)[0];
+                    const formatliFiyat = Number(ilan.fiyat).toLocaleString('tr-TR');
+
+                    const kartHtml = `
+                    <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.3); cursor:pointer; display: flex; flex-direction: column; position: relative;" onclick="window.location.href='ilan_detay.html?id=${ilan.id}'">
+                        
+                        <div style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); border-radius: 50%; width: 35px; height: 35px; display: flex; justify-content: center; align-items: center; z-index: 10;">
+                            <span style="color: #f39c12; font-size: 22px; line-height: 1; margin-top: -2px;">★</span>
+                        </div>
+
+                        <img src="${ilkResim}" style="width: 100%; height: 180px; object-fit: cover; border-bottom: 3px solid #e74c3c;">
+                        <div style="padding: 15px; flex-grow: 1;">
+                            <h4 style="margin: 0 0 10px 0; color: #222; font-size: 15px;">${ilan.baslik}</h4>
+                            <div style="color: #e74c3c; font-weight: bold; font-size: 18px; margin-bottom: 8px;">${formatliFiyat} TL</div>
+                            <div style="color: #555; font-size: 13px;">📍 ${ilan.il || ''} - ${ilan.ilce || ''}</div>
+                        </div>
+                    </div>`;
+                    grid.innerHTML += kartHtml;
+                });
+            } catch (error) {
+                grid.innerHTML = '<div style="color:red;">Favoriler çekilirken hata oluştu.</div>';
+            }
+        });
+    </script>
+</body>
+
+</html>

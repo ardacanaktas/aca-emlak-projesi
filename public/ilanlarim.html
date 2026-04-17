@@ -151,6 +151,8 @@
     </style>
 </head>
 
+<script src="app.js"></script>
+
 <body style="background-color: #f4f6f9;">
 
     <nav
@@ -286,12 +288,21 @@
             }
         }
 
-        async function ilanSil(id) {
-            if (confirm('Bu ilanı tamamen silmek istediğinize emin misiniz?')) {
+        async function ilanSil(ilanId) {
+            if (confirm("Bu ilanı kalıcı olarak silmek istediğinize emin misiniz?")) {
                 try {
-                    await fetch(`/api/kullanici/ilanlar/${id}`, { method: 'DELETE' });
-                    ilanlarimiGetir();
-                } catch (error) { alert("İlan silinirken bir hata oluştu."); }
+                    const response = await fetch(`/api/kullanici/ilanlar/${ilanId}`, {
+                        method: 'DELETE'
+                    });
+                    if (response.ok) {
+                        alert("İlan başarıyla silindi.");
+                        window.location.reload(); // Sayfayı yenile ki giden ilan ekrandan kaybolsun
+                    } else {
+                        alert("İlan silinirken bir hata oluştu.");
+                    }
+                } catch (error) {
+                    console.error("Silme hatası:", error);
+                }
             }
         }
 

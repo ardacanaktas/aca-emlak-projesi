@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A.C.A EMLAK | PRO Üyelik Satın Al</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body
+    style="background: url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1600&q=80') center/cover; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0;">
+
+    <div
+        style="background: rgba(15, 15, 15, 0.9); backdrop-filter: blur(10px); padding: 40px; border-radius: 12px; width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.1); color: white;">
+
+        <div style="text-align: center; margin-bottom: 25px;">
+            <h2 style="margin: 0; color: #fff;">PRO Üyeliğe Geç</h2>
+            <p style="color: #ccc; font-size: 14px; margin-top: 5px;">Sınırsız ilan verme hakkına sahip olun.</p>
+            <div style="font-size: 32px; font-weight: bold; color: #e74c3c; margin-top: 15px;">299 TL <span
+                    style="font-size: 14px; color: #777;">/ Aylık</span></div>
+        </div>
+
+        <form id="odemeFormu" style="display: flex; flex-direction: column; gap: 15px;">
+            <div>
+                <label style="font-size: 12px; color: #aaa;">Kart Üzerindeki İsim</label>
+                <input type="text" id="kartIsim" required placeholder="Örn: ARDA YILMAZ"
+                    oninput="this.value = this.value.replace(/[^a-zA-ZğüşıöçĞÜŞİÖÇ\s]/g, '').toUpperCase()"
+                    style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; border-radius: 6px; color: white; margin-top: 5px;">
+            </div>
+
+            <div>
+                <label style="font-size: 12px; color: #aaa;">Kart Numarası</label>
+                <input type="text" id="kartNo" required maxlength="19" placeholder="0000 0000 0000 0000"
+                    oninput="let v = this.value.replace(/\D/g, ''); this.value = v.replace(/(.{4})/g, '$1 ').trim();"
+                    style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; border-radius: 6px; color: white; margin-top: 5px; font-family: monospace; font-size: 16px;">
+            </div>
+
+            <div style="display: flex; gap: 15px;">
+                <div style="flex: 1;">
+                    <label style="font-size: 12px; color: #aaa;">Son Kullanma (AA/YY)</label>
+                    <input type="text" id="kartSkt" required placeholder="12/26" maxlength="5"
+                        oninput="let v = this.value.replace(/\D/g, ''); if(v.length > 2) v = v.substring(0,2) + '/' + v.substring(2,4); this.value = v;"
+                        style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; border-radius: 6px; color: white; margin-top: 5px;">
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 12px; color: #aaa;">CVV</label>
+                    <input type="text" id="kartCvv" required placeholder="123" maxlength="3"
+                        oninput="this.value = this.value.replace(/\D/g, '')"
+                        style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; border-radius: 6px; color: white; margin-top: 5px;">
+                </div>
+            </div>
+
+            <button type="submit" id="odemeBtn"
+                style="background: #e74c3c; color: white; border: none; padding: 15px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s;">Güvenli
+                Ödeme Yap</button>
+            <a href="profil.html"
+                style="text-align: center; color: #777; font-size: 13px; text-decoration: none;">Vazgeç ve Geri Dön</a>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('odemeFormu').addEventListener('submit', async (e) => {
+            e.preventDefault(); // Formun sayfayı yenilemesini engeller
+
+            const btn = document.getElementById('odemeBtn');
+            const kullanici = JSON.parse(localStorage.getItem('kullanici'));
+
+            // Değerleri alıyoruz (Kart numarasındaki boşlukları hesaplama yapabilmek için siliyoruz)
+            const kartNo = document.getElementById('kartNo').value.replace(/\s/g, '');
+            const kartSkt = document.getElementById('kartSkt').value;
+            const kartCvv = document.getElementById('kartCvv').value;
+
+            // Giriş ve Güvenlik Kontrolleri
+            if (!kullanici) return window.location.href = 'giris.html';
+
+            if (kartNo.length !== 16) {
+                return alert("Lütfen 16 haneli kart numarasını eksiksiz girin.");
+            }
+            if (kartSkt.length !== 5) {
+                return alert("Lütfen son kullanma tarihini AA/YY formatında eksiksiz girin.");
+            }
+            if (kartCvv.length !== 3) {
+                return alert("CVV kodu 3 haneli olmalıdır.");
+            }
+
+            // Hata yoksa ödeme animasyonunu başlat
+            btn.textContent = "Ödeme Alınıyor...";
+            btn.style.background = "#d35400";
+            btn.disabled = true;
+
+            setTimeout(async () => {
+                try {
+                    const response = await fetch('/api/kullanici/pro-yap', {
+                        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: kullanici.id })
+                    });
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        btn.style.background = "#27ae60";
+                        btn.textContent = "Ödeme Başarılı!";
+
+                        // Kullanıcı bilgilerini yerel depoda (localStorage) da güncelle
+                        kullanici.uyelik_tipi = 'pro';
+                        localStorage.setItem('kullanici', JSON.stringify(kullanici));
+
+                        setTimeout(() => { alert(data.mesaj); window.location.href = 'ilan_olustur.html'; }, 500);
+                    } else {
+                        alert("Ödeme alınamadı. Hata: " + data.mesaj);
+                        btn.textContent = "Tekrar Dene"; btn.disabled = false; btn.style.background = "#e74c3c";
+                    }
+                } catch (err) {
+                    alert("Sunucu ile bağlantı kurulamadı.");
+                    btn.textContent = "Tekrar Dene"; btn.disabled = false; btn.style.background = "#e74c3c";
+                }
+            }, 2000); // 2 saniyelik sahte banka doğrulama süresi
+        });
+    </script>
+</body>
+
+</html>
