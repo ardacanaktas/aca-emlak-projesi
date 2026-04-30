@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aca-emlak-app
+  namespace: default
+  labels:
+    app: aca-emlak
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aca-emlak
+  template:
+    metadata:
+      labels:
+        app: aca-emlak
+    spec:
+      containers:
+      - name: aca-emlak-container
+        image: aca-emlak:saha
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3000
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: "ArdaEcem1114"
+        - name: MYSQL_DATABASE
+          value: "acaemlakdb"
+      - name: mysql-container
+        image: mysql:8.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: "ArdaEcem1114"
+        - name: MYSQL_DATABASE
+          value: "acaemlakdb"
+        volumeMounts:
+        - mountPath: /docker-entrypoint-initdb.d
+          name: db-init-script
+      volumes:
+      - name: db-init-script
+        configMap:
+          name: emlak-db-init
